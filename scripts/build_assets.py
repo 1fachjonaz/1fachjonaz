@@ -289,50 +289,6 @@ def art_mlb(a, b, rng):
     return "".join(g)
 
 
-def art_crest(a, b, rng):
-    cx, cy = 920, 148
-    g = [f'<circle class="breathe" cx="{cx}" cy="{cy}" r="125" fill="url(#corona)"/>',
-         f'<circle cx="{cx}" cy="{cy}" r="82" fill="#05070f"/>',
-         f'<circle cx="{cx}" cy="{cy}" r="82" fill="none" stroke="{b}" stroke-opacity=".9" stroke-width="1.5" filter="url(#glow)"/>',
-         f'<g filter="url(#glow)">{crescent(cx, cy, 82, "cm", cut_dx=.1, cut_dy=-.06, bg_cut_r=.96, fill=b)}</g>',
-         f'<circle class="spin" style="--d:90s" cx="{cx}" cy="{cy}" r="108" fill="none" stroke="{b}" stroke-opacity=".25" stroke-dasharray="2 9"/>']
-    for i in range(11):
-        sx, sy = rng.uniform(680, 1170), rng.uniform(40, 270)
-        if math.hypot(sx - cx, sy - cy) < 130:
-            continue
-        sz = rng.uniform(7, 15)
-        g.append(f'<g class="floaty" style="animation-delay:-{rng.uniform(0, 7):.1f}s">'
-                 f'<rect x="{sx:.0f}" y="{sy:.0f}" width="{sz:.0f}" height="{sz:.0f}" fill="{b}" opacity="{rng.uniform(.15, .45):.2f}" '
-                 f'transform="rotate({rng.choice([0, 45])} {sx + sz / 2:.0f} {sy + sz / 2:.0f})"/></g>')
-    return "".join(g)
-
-
-def art_ai(a, b, rng):
-    nodes = []
-    while len(nodes) < 15:
-        p = (rng.uniform(690, 1150), rng.uniform(45, 260))
-        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 62 for q in nodes):
-            nodes.append(p)
-    nodes.append((920, 150))
-    g = ['<circle class="breathe" cx="920" cy="150" r="150" fill="url(#halo)"/>']
-    edges = set()
-    for i, p in enumerate(nodes):
-        near = sorted(range(len(nodes)), key=lambda j: math.hypot(p[0] - nodes[j][0], p[1] - nodes[j][1]))[1:4]
-        for j in near:
-            edges.add(tuple(sorted((i, j))))
-    for k, (i, j) in enumerate(sorted(edges)):
-        (x1, y1), (x2, y2) = nodes[i], nodes[j]
-        g.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="{a}" stroke-opacity=".22"/>')
-        if k % 3 == 0:
-            g.append(f'<circle r="2.2" fill="{b}" filter="url(#glow)"><animateMotion dur="{rng.uniform(2.5, 5):.1f}s" '
-                     f'begin="-{rng.uniform(0, 4):.1f}s" repeatCount="indefinite" path="M{x1:.0f},{y1:.0f} L{x2:.0f},{y2:.0f}"/></circle>')
-    for x, y in nodes[:-1]:
-        g.append(f'<circle class="tw" style="--d:{rng.uniform(3, 6):.1f}s;--o:-{rng.uniform(0, 5):.1f}s" cx="{x:.0f}" cy="{y:.0f}" r="{rng.uniform(3, 5):.1f}" fill="{a}"/>')
-    g.append(f'<circle cx="920" cy="150" r="13" fill="{b}" filter="url(#glow)"/>')
-    g.append(f'<circle class="spin" style="--d:24s" cx="920" cy="150" r="30" fill="none" stroke="{b}" stroke-opacity=".5" stroke-dasharray="4 6"/>')
-    return "".join(g)
-
-
 def art_engine(a, b, rng):
     vx, vy = 920, 175
     g = [f'<circle class="breathe" cx="{vx}" cy="120" r="150" fill="url(#halo)"/>', '<g mask="url(#fade)">']
@@ -419,8 +375,6 @@ PROJECTS = [
     ("mooncrest-group", "MoonCrest Group", "UMBRELLA BRAND", "月の紋章 · Create Beyond Limits", "月", SILVER, GOLD, "#141a33", art_group),
     ("mooncrest-launcher", "Mooncrest Launcher", "DESKTOP LAUNCHER · OPEN SOURCE", "発射台", "発", "#8fa3ff", GOLD, "#121735", art_launcher),
     ("mlbclient", "MLBClient", "MINECRAFT CLIENT · NEXT GENERATION", "次世代", "桜", "#ff5c9c", "#ffc2d6", "#1d0f22", art_mlb),
-    ("crestclient", "CrestClient", "MINECRAFT CLIENT", "三日月", "蝕", "#9fb6e8", "#dfe8ff", "#0e1426", art_crest),
-    ("mooncrest-ai", "MoonCrest AI", "ARTIFICIAL INTELLIGENCE", "人工知能", "知", "#46d7e6", "#c9fbff", "#081a22", art_ai),
     ("mooncrest-engine", "MoonCrest Engine", "2D / 3D GAME ENGINE", "ゲームエンジン", "創", "#9b7dff", "#e2d8ff", "#140f2c", art_engine),
     ("crest-studios", "Crest Studios", "CREATIVE STUDIO", "映像工房", "映", "#ff8a5c", "#ffd3a8", "#1f0f12", art_studios),
     ("filenest", "FileNest", "FILE MANAGER · OPEN SOURCE", "ファイルの巣", "巣", "#4fd1a1", "#c8f7e4", "#08191a", art_filenest),

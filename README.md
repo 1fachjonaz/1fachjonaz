@@ -22,7 +22,7 @@ I build my own software under one roof: Minecraft clients, launchers, desktop to
 
 <img src="assets/sections/projects.svg" width="80%" alt="Projects" />
 
-<sub><b>◆ Active</b> — being worked on or publicly available &nbsp;·&nbsp; <b>◇ Experimental</b> — early or on hold &nbsp;·&nbsp; <b>○ Planned</b> — not started publicly yet</sub>
+<sub><b>◆ Active</b> — being worked on or publicly available &nbsp;·&nbsp; <b>○ Planned</b> — not started publicly yet</sub>
 
 </div>
 
@@ -45,18 +45,6 @@ I build my own software under one roof: Minecraft clients, launchers, desktop to
 
 **◆ Active · public beta** · A free Minecraft launcher and Fabric client with modules, cosmetics and emotes. The **Next Generation** update is in development.<br/>
 **Website →** [mlbclient.vercel.app](https://mlbclient.vercel.app/) &nbsp;·&nbsp; **Discord →** [discord.gg/UBTAQNDxPe](https://discord.gg/UBTAQNDxPe) &nbsp;·&nbsp; <sub>Repository not public</sub>
-
-<br/>
-
-<img src="assets/projects/crestclient.svg" width="100%" alt="CrestClient — Minecraft client" />
-
-**◇ Experimental · on hold** · A separate Minecraft client with its own moon-inspired identity. <sub>Not released · no public repository</sub>
-
-<br/>
-
-<img src="assets/projects/mooncrest-ai.svg" width="100%" alt="MoonCrest AI — artificial intelligence" />
-
-**◇ Experimental** · My own AI development project. <sub>Not released · no public repository</sub>
 
 <br/>
 
