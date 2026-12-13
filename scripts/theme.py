@@ -74,13 +74,17 @@ def svg_open(w: int, h: int, title: str, css: str = "", fonts=()) -> str:
 
 
 def stars(rng: random.Random, n: int, x0: float, y0: float, x1: float, y1: float,
-          color: str = "#ffffff", rmin: float = .4, rmax: float = 1.6, twinkle: float = .45) -> str:
+          color: str = "#ffffff", rmin: float = .4, rmax: float = 1.6, twinkle: float = .45,
+          avoid: tuple = ()) -> str:
+    """Random starfield; `avoid` is a list of (x0, y0, x1, y1) boxes kept clear (text)."""
     out = []
     for _ in range(n):
         x = rng.uniform(x0, x1)
         y = y0 + (y1 - y0) * rng.random() ** 1.6  # denser near the top
         r = rng.uniform(rmin, rmax) * (1.0 if rng.random() > .08 else 1.8)
         op = rng.uniform(.35, .95)
+        if any(ax0 <= x <= ax1 and ay0 <= y <= ay1 for ax0, ay0, ax1, ay1 in avoid):
+            continue
         if rng.random() < twinkle:
             out.append(
                 f'<circle class="tw" style="--d:{rng.uniform(2.6, 6.5):.1f}s;--o:-{rng.uniform(0, 6):.1f}s" '

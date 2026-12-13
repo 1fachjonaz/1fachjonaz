@@ -67,9 +67,12 @@ def header() -> str:
     s.append('<g clip-path="url(#frame)">')
     s.append(f'<rect width="{W}" height="{H}" fill="url(#sky)"/>')
     s.append(f'<rect y="150" width="{W}" height="220" fill="url(#horizon)"/>')
-    s.append(stars(rng, 170, 0, 0, W, 300, twinkle=.5))
+    s.append(stars(rng, 170, 0, 0, W, 300, twinkle=.5, avoid=((70, 106, 580, 300),)))
     for i in range(6):
-        s.append(sparkle(rng.uniform(60, 1150), rng.uniform(20, 200), rng.uniform(4, 7), d=rng.uniform(3, 6), o=rng.uniform(0, 5)))
+        sx, sy = rng.uniform(60, 1150), rng.uniform(20, 200)
+        if 70 <= sx <= 600 and sy >= 90:
+            sx += 560
+        s.append(sparkle(sx, sy, rng.uniform(4, 7), d=rng.uniform(3, 6), o=rng.uniform(0, 5)))
 
     # shooting star
     s.append('<g class="shoot"><line x1="150" y1="40" x2="260" y2="84" stroke="url(#shootG)" stroke-width="1.6" stroke-linecap="round"/></g>')
@@ -414,7 +417,8 @@ def banner(n: int, total: int, slug, title, kicker, jp, kanji, a, b, tint, art) 
              f'<clipPath id="card"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs>')
     s.append('<g clip-path="url(#card)">')
     s.append(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
-    s.append(stars(rng, 70, 0, 0, W, H, color=SILVER, rmax=1.3, twinkle=.35))
+    s.append(stars(rng, 70, 0, 0, W, H, color=SILVER, rmax=1.3, twinkle=.35,
+                   avoid=((56, 58, 740, 98), (56, 106, 640, 258))))
     s.append(f'<text class="wm" x="1170" y="262" text-anchor="end">{kanji}</text>')
     s.append(art(a, b, rng))
     s.append(text_path(f"{n:02d} / {total:02d}", 72, 82, 14, "sans600", MIST, ls=3)[0])
