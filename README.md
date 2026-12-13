@@ -16,6 +16,7 @@
 
 <p>Hi, I'm <b>1fachJonaz_</b> — an independent developer from Germany and the founder of <b>Mooncrest Group</b>.<br/>
 I build my own software under one roof: Minecraft clients, launchers, desktop tools and games.<br/>
+I code with <b>Claude</b> by Anthropic as my AI coding assistant.<br/>
 <sub><i>Create Beyond Limits.</i></sub></p>
 
 <br/>
@@ -92,7 +93,7 @@ I build my own software under one roof: Minecraft clients, launchers, desktop to
 
 <img src="https://skillicons.dev/icons?i=rust,tauri,ts,js,react,vite,html,css,py,java&theme=dark&perline=10" alt="Rust, Tauri, TypeScript, JavaScript, React, Vite, HTML, CSS, Python, Java" />
 
-<sub>Rust · Tauri · TypeScript · JavaScript · React · Vite · HTML · CSS · Python · Java (Fabric)</sub>
+<sub>Rust · Tauri · TypeScript · JavaScript · React · Vite · HTML · CSS · Python · Java (Fabric)<br/>AI coding assistant: Claude by Anthropic</sub>
 
 <br/><br/>
 
