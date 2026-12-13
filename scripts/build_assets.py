@@ -373,12 +373,44 @@ def art_relay(a, b, rng):
     return "".join(g)
 
 
+def art_clips(a, b, rng):
+    cx, cy = 925, 128
+    g = [f'<circle class="breathe" cx="{cx}" cy="{cy}" r="150" fill="url(#halo)"/>']
+    # film strip behind
+    g.append(f'<g transform="rotate(-10 {cx} {cy})" opacity=".55">')
+    g.append(f'<rect x="{cx - 250}" y="{cy - 46}" width="500" height="92" fill="#0a0f1e" stroke="{a}" stroke-opacity=".35"/>')
+    for i in range(26):
+        x = cx - 246 + i * 19.2
+        g.append(f'<rect x="{x:.1f}" y="{cy - 41}" width="9" height="7" rx="1.5" fill="{a}" opacity=".35"/>')
+        g.append(f'<rect x="{x:.1f}" y="{cy + 34}" width="9" height="7" rx="1.5" fill="{a}" opacity=".35"/>')
+    for i in range(6):
+        g.append(f'<rect x="{cx - 240 + i * 82}" y="{cy - 28}" width="72" height="56" rx="4" fill="{a}" opacity="{.08 + (i == 3) * .25}"/>')
+    g.append("</g>")
+    # replay ring around a crescent
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="58" fill="#070b16"/>')
+    tipx, tipy = cx + 35.4 + 2, cy - 35.4 + 2
+    g.append(f'<g class="spin" style="--d:6s"><circle cx="{cx}" cy="{cy}" r="56" fill="none"/>'
+             f'<g filter="url(#glow)" fill="none" stroke="{b}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">'
+             f'<path d="M{cx + 50},{cy} A50,50 0 1,1 {cx + 35.4},{cy - 35.4}"/>'
+             f'<path d="M{tipx - 12:.1f},{tipy - 2.1:.1f} L{tipx:.1f},{tipy:.1f} L{tipx - 2.1:.1f},{tipy - 12:.1f}"/></g></g>')
+    g.append(f'<g filter="url(#glow)">{crescent(cx, cy, 26, "cl")}</g>')
+    # timeline with highlighted clip and moving playhead
+    tx, ty, tw = 740, 238, 370
+    g.append(f'<rect x="{tx}" y="{ty}" width="{tw}" height="6" rx="3" fill="{SILVER}" opacity=".14"/>')
+    g.append(f'<rect x="{tx + 210}" y="{ty - 3}" width="96" height="12" rx="4" fill="{a}" opacity=".35" stroke="{a}"/>')
+    g.append(f'<g class="playhead"><rect x="{tx + 210}" y="{ty - 10}" width="2.5" height="26" rx="1.2" fill="{b}" filter="url(#glow)"/></g>')
+    for i in range(5):
+        g.append(sparkle(rng.uniform(720, 1150), rng.uniform(30, 200), rng.uniform(4, 6), b, d=rng.uniform(3, 5), o=rng.uniform(0, 4)))
+    return "".join(g)
+
+
 PROJECTS = [
     # slug, title, kicker, japanese subtitle, watermark kanji, accent, accent-2, tint, art
     ("mooncrest-group", "MoonCrest Group", "UMBRELLA BRAND", "月の紋章 · Create Beyond Limits", "月", SILVER, GOLD, "#141a33", art_group),
     ("mooncrest-launcher", "Mooncrest Launcher", "DESKTOP LAUNCHER · OPEN SOURCE", "発射台", "発", "#8fa3ff", GOLD, "#121735", art_launcher),
     ("mlbclient", "MLBClient", "MINECRAFT CLIENT · NEXT GENERATION", "次世代", "桜", "#ff5c9c", "#ffc2d6", "#1d0f22", art_mlb),
     ("crest-studios", "Crest Studios", "STREAMING & RECORDING · WINDOWS", "映像工房", "映", "#ff8a5c", "#ffd3a8", "#1f0f12", art_studios),
+    ("moon-clips", "Moon Clips", "GAME CLIPPING · WINDOWS", "瞬間を切り取る", "瞬", "#5cc8ff", "#d6f3ff", "#0a1626", art_clips),
     ("mooncrest-engine", "MoonCrest Engine", "2D / 3D GAME ENGINE", "ゲームエンジン", "創", "#9b7dff", "#e2d8ff", "#140f2c", art_engine),
     ("filenest", "FileNest", "FILE MANAGER · OPEN SOURCE", "ファイルの巣", "巣", "#4fd1a1", "#c8f7e4", "#08191a", art_filenest),
     ("relay", "RELAY", "UNIVERSAL PC GAME LAUNCHER", "繋ぐ", "繋", "#ffae42", "#ffe2a8", "#1e140a", art_relay),
@@ -394,12 +426,14 @@ def banner(n: int, total: int, slug, title, kicker, jp, kanji, a, b, tint, art) 
 @keyframes rec{{0%,55%{{opacity:1}}56%,100%{{opacity:.15}}}}
 @keyframes eq{{0%,100%{{transform:scaleY(.35)}}50%{{transform:scaleY(1)}}}}
 @keyframes trail{{from{{stroke-dashoffset:900}}to{{stroke-dashoffset:-600}}}}
+@keyframes play{{0%{{transform:translateX(0)}}100%{{transform:translateX(96px)}}}}
 @keyframes chev{{0%,100%{{opacity:.25}}40%{{opacity:1}}}}
 .prog{{transform-box:fill-box;transform-origin:left;animation:prog 4.5s cubic-bezier(.6,0,.2,1) infinite}}
 .petal{{animation:fall var(--d) linear infinite;animation-delay:var(--o)}}
 .rec{{animation:rec 1.6s steps(1) infinite}}
 .eq{{transform-box:fill-box;transform-origin:bottom;animation:eq var(--d) ease-in-out infinite;animation-delay:var(--o)}}
 .trail{{animation:trail var(--d) linear infinite;animation-delay:var(--o)}}
+.playhead{{animation:play 3.2s linear infinite}}
 .chev{{animation:chev 1.4s ease-in-out infinite;animation-delay:var(--o)}}
 .jpn{{font:400 19px/1 {CJK};fill:{b};opacity:.8;letter-spacing:5px}}
 .wm{{font:400 250px/1 {CJK};fill:{a};opacity:.055}}

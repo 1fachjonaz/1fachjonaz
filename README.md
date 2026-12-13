@@ -56,6 +56,12 @@ I code with <b>Claude</b> by Anthropic as my AI coding assistant.<br/>
 
 <br/>
 
+<img src="assets/projects/moon-clips.svg" width="100%" alt="Moon Clips — game clipping app for Windows" />
+
+**◆ Active · in development** · A lightweight game clipping app for Windows: instant replay, recording, a clip library and an editor, with anime themes. Rust. <sub>Not released · no public repository yet</sub>
+
+<br/>
+
 <img src="assets/projects/mooncrest-engine.svg" width="100%" alt="MoonCrest Engine — 2D/3D game engine" />
 
 **○ Planned** · A custom 2D/3D game engine. <sub>Not started publicly</sub>
