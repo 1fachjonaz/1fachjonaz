@@ -105,6 +105,7 @@ I code with <b>Claude</b> by Anthropic as my AI coding assistant.<br/>
 <a href="https://discord.gg/UBTAQNDxPe"><img src="assets/social/discord.svg" height="48" alt="Discord" /></a>
 <a href="https://mlbclient.vercel.app/"><img src="assets/social/mlbclient.svg" height="48" alt="MLBClient" /></a>
 <a href="https://guns.lol/1fachjonaz"><img src="assets/social/gunslol.svg" height="48" alt="guns.lol" /></a>
+<a href="https://nametag.gg/1fachjonaz"><img src="assets/social/nametag.svg" height="48" alt="nametag.gg" /></a>
 
 <br/><br/>
 

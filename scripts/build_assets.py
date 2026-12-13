@@ -469,6 +469,7 @@ SOCIALS = [
     ("discord", "Discord", "話", "#8fa3ff"),
     ("mlbclient", "MLBClient", "桜", "#ff5c9c"),
     ("gunslol", "guns.lol", "月", GOLD),
+    ("nametag", "nametag.gg", "名", "#7fd1a8"),
 ]
 
 
