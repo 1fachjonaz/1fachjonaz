@@ -102,9 +102,9 @@ I build my own software under one roof: Minecraft clients, launchers, desktop to
 
 <img src="assets/sections/stack.svg" width="80%" alt="Tech Stack" />
 
-<img src="https://skillicons.dev/icons?i=rust,tauri,ts,react,vite,html,css,py,java&theme=dark&perline=9" alt="Rust, Tauri, TypeScript, React, Vite, HTML, CSS, Python, Java" />
+<img src="https://skillicons.dev/icons?i=rust,tauri,ts,js,react,vite,html,css,py,java&theme=dark&perline=10" alt="Rust, Tauri, TypeScript, JavaScript, React, Vite, HTML, CSS, Python, Java" />
 
-<sub>Rust · Tauri · TypeScript · React · Vite · HTML · CSS · Python · Java (Fabric)</sub>
+<sub>Rust · Tauri · TypeScript · JavaScript · React · Vite · HTML · CSS · Python · Java (Fabric)</sub>
 
 <br/><br/>
 
