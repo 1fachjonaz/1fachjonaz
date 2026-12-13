@@ -49,15 +49,16 @@ I code with <b>Claude</b> by Anthropic as my AI coding assistant.<br/>
 
 <br/>
 
-<img src="assets/projects/mooncrest-engine.svg" width="100%" alt="MoonCrest Engine — 2D/3D game engine" />
+<a href="https://github.com/1fachjonaz/Crest-Studio"><img src="assets/projects/crest-studios.svg" width="100%" alt="Crest Studios — streaming and recording app for Windows" /></a>
 
-**○ Planned** · A custom 2D/3D game engine. <sub>Not started publicly</sub>
+**◆ Active · early development** · A lightweight streaming and recording app for Windows with its own anime design language. No runnable build yet. Rust.<br/>
+**Repository →** [1fachjonaz/Crest-Studio](https://github.com/1fachjonaz/Crest-Studio)
 
 <br/>
 
-<img src="assets/projects/crest-studios.svg" width="100%" alt="Crest Studios — creative studio" />
+<img src="assets/projects/mooncrest-engine.svg" width="100%" alt="MoonCrest Engine — 2D/3D game engine" />
 
-**○ Planned** · A creative development project with an anime-inspired identity. <sub>Not released</sub>
+**○ Planned** · A custom 2D/3D game engine. <sub>Not started publicly</sub>
 
 <br/>
 

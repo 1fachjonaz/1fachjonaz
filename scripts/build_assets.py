@@ -378,8 +378,8 @@ PROJECTS = [
     ("mooncrest-group", "MoonCrest Group", "UMBRELLA BRAND", "月の紋章 · Create Beyond Limits", "月", SILVER, GOLD, "#141a33", art_group),
     ("mooncrest-launcher", "Mooncrest Launcher", "DESKTOP LAUNCHER · OPEN SOURCE", "発射台", "発", "#8fa3ff", GOLD, "#121735", art_launcher),
     ("mlbclient", "MLBClient", "MINECRAFT CLIENT · NEXT GENERATION", "次世代", "桜", "#ff5c9c", "#ffc2d6", "#1d0f22", art_mlb),
+    ("crest-studios", "Crest Studios", "STREAMING & RECORDING · WINDOWS", "映像工房", "映", "#ff8a5c", "#ffd3a8", "#1f0f12", art_studios),
     ("mooncrest-engine", "MoonCrest Engine", "2D / 3D GAME ENGINE", "ゲームエンジン", "創", "#9b7dff", "#e2d8ff", "#140f2c", art_engine),
-    ("crest-studios", "Crest Studios", "CREATIVE STUDIO", "映像工房", "映", "#ff8a5c", "#ffd3a8", "#1f0f12", art_studios),
     ("filenest", "FileNest", "FILE MANAGER · OPEN SOURCE", "ファイルの巣", "巣", "#4fd1a1", "#c8f7e4", "#08191a", art_filenest),
     ("relay", "RELAY", "UNIVERSAL PC GAME LAUNCHER", "繋ぐ", "繋", "#ffae42", "#ffe2a8", "#1e140a", art_relay),
 ]
