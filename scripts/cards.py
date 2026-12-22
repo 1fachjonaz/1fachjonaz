@@ -22,9 +22,10 @@ CSS = SCENE_CSS + """
 """
 
 
-# --------------------------------------------------------------- MLBClient ---
+# ------------------------------------------------------------- CrestClient ---
 
-def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ffc3da", "#f7639f")) -> str:
+def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ffc3da", "#f7639f"),
+                 pond="#74d4ff", rock=("#5b4260", "#3d3557"), trunk="#6b3f52") -> str:
     """Floating block island with a blossom tree; hidden faces are culled, rest painted back to front."""
     R = 7
     vox = {}
@@ -36,14 +37,14 @@ def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ff
             h = 1 if (x < -2 and y < 1 and d < 6) else 0
             depth = int((R - d) * .8 + rng.uniform(0, 1.6)) + 1
             for z in range(-depth, h + 1):
-                vox[x, y, z] = top if z == h else ("#5b4260" if z > h - 2 else "#3d3557")
+                vox[x, y, z] = top if z == h else (rock[0] if z > h - 2 else rock[1])
     for x, y in [(3, 1), (3, 2), (4, 1), (4, 2), (2, 2), (3, 3), (4, 3)]:      # pond
         if (x, y, 0) in vox:
-            vox[x, y, 0] = "#74d4ff"
+            vox[x, y, 0] = pond
     tx, ty = -2, -2
     for z in range(2, 8):
-        vox[tx, ty, z] = "#6b3f52"
-    vox[tx + 1, ty, 6] = vox[tx, ty + 1, 5] = "#6b3f52"
+        vox[tx, ty, z] = trunk
+    vox[tx + 1, ty, 6] = vox[tx, ty + 1, 5] = trunk
     for x in range(-6, 4):
         for y in range(-6, 4):
             for z in range(6, 13):
@@ -61,7 +62,7 @@ def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ff
         while (x, y, z) in vox:
             z += 1
         if (x, y, z - 1) in vox and vox[x, y, z - 1] == top and rng.random() < .9:
-            vox[x, y, z] = "~" + rng.choice(["#ffe08a", "#ff9cc4", "#d6f3ff"])
+            vox[x, y, z] = "~" + rng.choice([leaf[2], leaf[0], "#ffe08a"])
     a, b = s * .866, s * .5
     out, glows = [], []
     for (x, y, z), c in sorted(vox.items(), key=lambda v: (v[0][0] + v[0][1] + v[0][2], v[0][2])):
@@ -84,34 +85,35 @@ def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ff
     return f'<g stroke-linejoin="round">{"".join(out)}</g>{"".join(glows)}'
 
 
-def pixel_moon(cx, cy, px, color, dark) -> str:
-    d, e = [], []
-    for i in range(-7, 8):
-        for j in range(-7, 8):
-            if math.hypot(i, j) < 7.3:
-                (e if (i, j) in {(-3, -2), (-2, -2), (-3, -1), (2, 1), (3, 1), (3, 2), (0, -5), (1, -5), (-1, 4), (-4, 3), (4, -3)} else d).append(
-                    f"M{cx + i * px - px / 2:.1f},{cy + j * px - px / 2:.1f}h{px + .4}v{px + .4}h{-px - .4}Z")
-    return f'<path d="{"".join(d)}" fill="{color}"/><path d="{"".join(e)}" fill="{dark}"/>'
+CREST_MARK = "M75.1,81.1L61,67A24,24 0 1,1 44,26C60,26 73,15 88,0C64,5 58,6 44,6A44,44 0 1,0 75.1,81.1Z"   # CrestClient logo, 88 x 94
 
 
-def scene_mlb(W, H, rng, a, b):
-    ix, iy = (W * .74, H * .56) if W > 1000 else (W * .5, H * .4)
-    g = ["<defs>" + vgrad("sk", (0, "#0b0618"), (.45, "#2a0f3a"), (.8, "#74265f"), (1, "#c14d7f")) + radial("mg", "#ffc3da", .7, .35, .25)
-         + radial("lamp", "#ffd98a", .75, .3, .22) + "</defs>", f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
-         stars(rng, 110, 0, 0, W, H * .75, twinkle=.35, avoid=((40, 100, 700, 380),) if W > 1000 else ())]
-    mx, my = ix + (190 if W > 1000 else 130), iy - (120 if W > 1000 else 130)
-    g.append(f'<circle cx="{mx}" cy="{my}" r="230" fill="url(#mg)"/>' + pixel_moon(mx, my, 10, "#ffeef5", "#f3bcd2"))
-    tones = ("#4b1a4e", "#96406f", "#ff9cc4")
-    g.append(f'<g class="cl" style="--d:40s">{cumulus(rng, W * .9, H * .98, W * .42, H * .42, *tones, lx=-.5, ly=-.7, n=20)}'
-             f'{cumulus(rng, W * .42, H * 1.02, W * .5, H * .3, *tones, lx=.6, ly=-.6, n=20)}</g>')
-    g.append(f'<g class="bob">{voxel_island(rng, ix, iy, 15 if W > 1000 else 15.5)}</g>')
-    for dx, dy, o in [(-235, -40, 2), (228, 92, 4), (-190, 95, 5.5)]:
-        k = 11
+def scene_crest(W, H, rng, a, b):
+    """Ember version of a voxel world: maple tree, lava pond, the CrestClient mark as the moon."""
+    wide = W > 1000
+    ix, iy = (W * .7, H * .57) if wide else (W * .42, H * .445)
+    g = ["<defs>" + vgrad("sk", (0, "#0b0808"), (.45, "#26100c"), (.8, "#7a2a16"), (1, "#d9582b")) + radial("mg", "#ff7a45", .6, .35, .24)
+         + radial("lamp", "#ffc46b", .75, .3, .22) + '<linearGradient id="ember" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#d9481f"/><stop offset=".6" stop-color="#f0652f"/><stop offset="1" stop-color="#ffc08a"/></linearGradient></defs>',
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
+         stars(rng, 100, 0, 0, W, H * .7, color="#ffe3d0", twinkle=.35, avoid=((40, 100, 700, 380),) if wide else ())]
+    k = 1.95 if wide else 1.75
+    mx, my = (W * .895, H * .36) if wide else (W * .79, H * .27)
+    g.append(f'<circle cx="{mx:.0f}" cy="{my:.0f}" r="{k * 125:.0f}" fill="url(#mg)"/><path transform="translate({mx - 44 * k:.0f} {my - 48 * k:.0f}) scale({k})" d="{CREST_MARK}" fill="url(#ember)"/>')
+    tones = ("#2a100c", "#7d2e1b", "#ff9a62")
+    g.append(f'<g class="cl" style="--d:40s">{cumulus(rng, W * .92, H * .99, W * .42, H * .36, *tones, lx=-.2, ly=-.9)}'
+             f'{cumulus(rng, W * .4, H * 1.02, W * .5, H * .26, *tones, lx=.7, ly=-.6)}</g>')
+    island = voxel_island(rng, ix, iy, 15, "#5d5148", ("#ff8a4c", "#f0652f", "#ffb877", "#d9481f"), "#ffc04d", ("#4a332f", "#2c1f22"), "#4d2c22")
+    g.append(f'<g class="bob">{island}</g>')
+    for dx, dy, o in [(-225, 34, 2), (218, 98, 4), (-150, 118, 5.5)]:
+        q = 11
         x, y = ix + dx, iy + dy
-        g.append(f'<g class="bob" style="--o:-{o}s"><path d="M{x},{y}l{k},{k * .58:.1f}l{-k},{k * .58:.1f}l{-k},{-k * .58:.1f}Z" fill="#ffc3da"/>'
-                 f'<path d="M{x - k},{y + k * .58:.1f}l{k},{k * .58:.1f}v{k}l{-k},{-k * .58:.1f}Z" fill="#a84278"/>'
-                 f'<path d="M{x + k},{y + k * .58:.1f}l{-k},{k * .58:.1f}v{k}l{k},{-k * .58:.1f}Z" fill="#7a2c60"/></g>')
-    g.append(petals(rng, 14, W * (.62 if W > 1000 else .1), W, H, ("#ffc3da", "#ff8fbd"), (-90, 60)))
+        g.append(f'<g class="bob" style="--o:-{o}s"><path d="M{x},{y}l{q},{q * .58:.1f}l{-q},{q * .58:.1f}l{-q},{-q * .58:.1f}Z" fill="#ffb877"/>'
+                 f'<path d="M{x - q},{y + q * .58:.1f}l{q},{q * .58:.1f}v{q}l{-q},{-q * .58:.1f}Z" fill="#b8431f"/>'
+                 f'<path d="M{x + q},{y + q * .58:.1f}l{-q},{q * .58:.1f}v{q}l{q},{-q * .58:.1f}Z" fill="#7a2a16"/></g>')
+    for _ in range(26):                              # rising embers
+        x, y = rng.uniform(W * (.5 if wide else .05), W), rng.uniform(H * .35, H * .95)
+        g.append(f'<g class="fly" style="--d:{rng.uniform(4, 8):.1f}s;--o:-{rng.uniform(0, 8):.1f}s;--dx:{rng.uniform(-30, 30):.0f}px"><circle cx="{x:.0f}" cy="{y:.0f}" r="{rng.uniform(1.2, 2.8):.1f}" fill="{rng.choice(["#ffb877", "#ff8a4c", "#ffe0b0"])}"/></g>')
+    g.append(petals(rng, 9, W * (.6 if wide else .1), W, H, ("#ff8a4c", "#ffb877"), (-90, 60)))
     return "".join(g)
 
 
@@ -319,8 +321,8 @@ def scene_relay(W, H, rng, a, b):
 
 PROJECTS = [
     # slug, title, status, tags, brush word, accent, light accent, description lines, scene, size
-    ("mlbclient", "MLBClient", "PUBLIC BETA", "MINECRAFT LAUNCHER + FABRIC CLIENT", "桜", "#ff7db2", "#ffc3da",
-     ["A free Minecraft launcher and client with 40+ modules,", "3D cosmetics, emotes and friends.", "In development: the Next Generation update."], scene_mlb, "hero"),
+    ("crestclient", "CrestClient", "COMING 27 DEC 2026 · 15:00 CET", "MINECRAFT CLIENT", "紋", "#f0652f", "#ffb877",
+     ["My new Minecraft client.", "Something new is on its way."], scene_crest, "hero"),
     ("mooncrest-launcher", "Mooncrest Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
      ["Install, manage and launch every", "Mooncrest project in one place."], scene_launcher, "half"),
     ("crest-studios", "Crest Studios", "EARLY DEVELOPMENT", "RUST · SLINT", "映", "#ff8a5c", "#ffd3a8",
@@ -418,10 +420,7 @@ def cards() -> dict:
     for p in PROJECTS:
         out[p[0]] = card(*p)
         if p[-1] == "hero":
-            q = list(p)
-            q[7] = ["A free Minecraft launcher and client with", "40+ modules, cosmetics and emotes.", "Next Generation update in development."]
-            q[-1] = "hero-m"
-            q[3] = "LAUNCHER + FABRIC CLIENT"
+            q = [*p[:-1], "hero-m"]
             out[p[0] + "-mobile"] = card(*q)
         else:
             out[p[0] + "-mobile"] = tile(*p)

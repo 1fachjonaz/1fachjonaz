@@ -20,7 +20,7 @@ I build Minecraft clients, launchers and desktop tools under one name: <b>Mooncr
 
 <img src="assets/sections/projects.svg" width="560" alt="Projects" />
 
-<a href="https://mlbclient.vercel.app/"><picture><source media="(max-width: 640px)" srcset="assets/projects/mlbclient-mobile.svg" /><img src="assets/projects/mlbclient.svg" width="100%" alt="MLBClient, public beta. A free Minecraft launcher and Fabric client with 40+ modules, 3D cosmetics, emotes and friends. The Next Generation update is in development. Opens mlbclient.vercel.app." /></picture></a>
+<a href="https://crestclient.vercel.app/"><picture><source media="(max-width: 640px)" srcset="assets/projects/crestclient-mobile.svg" /><img src="assets/projects/crestclient.svg" width="100%" alt="CrestClient, my new Minecraft client. Coming 27 December 2026 at 15:00 CET. Opens crestclient.vercel.app." /></picture></a>
 
 <a href="https://github.com/1fachjonaz/Mooncrest-launcher"><picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-launcher-mobile.svg" /><img src="assets/projects/mooncrest-launcher.svg" width="49%" alt="Mooncrest Launcher, open source. Install, manage and launch every Mooncrest project in one place. Rust, Tauri, React. Opens the repository." /></picture></a>
 <a href="https://github.com/1fachjonaz/Crest-Studio"><picture><source media="(max-width: 640px)" srcset="assets/projects/crest-studios-mobile.svg" /><img src="assets/projects/crest-studios.svg" width="49%" alt="Crest Studios, early development. Lightweight streaming and recording app for Windows; the live preview works today. Rust, Slint. Opens the repository." /></picture></a>
@@ -31,7 +31,7 @@ I build Minecraft clients, launchers and desktop tools under one name: <b>Mooncr
 <picture><source media="(max-width: 640px)" srcset="assets/projects/filenest-mobile.svg" /><img src="assets/projects/filenest.svg" width="32%" alt="FileNest, planned. An open-source file manager." /></picture>
 <picture><source media="(max-width: 640px)" srcset="assets/projects/relay-mobile.svg" /><img src="assets/projects/relay.svg" width="32%" alt="RELAY, planned. One launcher for all your PC games." /></picture>
 
-<sub><a href="https://mlbclient.vercel.app/">MLBClient website</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Mooncrest-launcher">Mooncrest Launcher repo</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Crest-Studio">Crest Studios repo</a></sub>
+<sub><a href="https://crestclient.vercel.app/">CrestClient website</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Mooncrest-launcher">Mooncrest Launcher repo</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Crest-Studio">Crest Studios repo</a></sub>
 
 <img src="assets/sections/stats.svg" width="560" alt="Activity" />
 
@@ -54,7 +54,7 @@ I build Minecraft clients, launchers and desktop tools under one name: <b>Mooncr
 <a href="https://www.youtube.com/@1fachjonaz"><img src="assets/social/youtube.svg" width="135" alt="YouTube" /></a>
 <a href="https://www.twitch.tv/1fachjonaz_"><img src="assets/social/twitch.svg" width="135" alt="Twitch" /></a>
 <a href="https://discord.gg/UBTAQNDxPe"><img src="assets/social/discord.svg" width="135" alt="Discord" /></a>
-<a href="https://mlbclient.vercel.app/"><img src="assets/social/mlbclient.svg" width="135" alt="MLBClient" /></a>
+<a href="https://crestclient.vercel.app/"><img src="assets/social/crestclient.svg" width="135" alt="CrestClient" /></a>
 <a href="https://guns.lol/1fachjonaz"><img src="assets/social/gunslol.svg" width="135" alt="guns.lol" /></a>
 <a href="https://nametag.gg/1fachjonaz"><img src="assets/social/nametag.svg" width="135" alt="nametag.gg" /></a>
 

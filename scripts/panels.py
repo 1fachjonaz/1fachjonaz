@@ -5,6 +5,7 @@ import json
 import math
 import random
 
+from cards import CREST_MARK
 from scenery import (SCENE_CSS, brush, cat, cumulus, full_moon, grass, milky_way, mix, petals, poly_ridge,
                      radial, ridge_path, vgrad)
 from theme import FONTS, GOLD, INK, MOON, stars, svg_open, text_path
@@ -18,7 +19,7 @@ STACK = [("rust", "Rust", "#ffb38a"), ("tauri", "Tauri", "#ffd166"), ("typescrip
          ("python", "Python", "#8fc4ff"), ("openjdk", "Java", "#ffc08a"), ("claude", "Claude", "#ffab8a")]
 
 SOCIALS = [("youtube", "YouTube", "youtube", "#ff6b7a"), ("twitch", "Twitch", "twitch", "#b794ff"), ("discord", "Discord", "discord", "#93a4ff"),
-           ("mlbclient", "MLBClient", "桜", "#ff7db2"), ("gunslol", "guns.lol", "月", GOLD), ("nametag", "nametag.gg", "夜", "#7fdcb4")]
+           ("crestclient", "CrestClient", "crest", "#f0652f"), ("gunslol", "guns.lol", "月", GOLD), ("nametag", "nametag.gg", "夜", "#7fdcb4")]
 
 
 def icon(name, x, y, size, fill, opacity=1) -> str:
@@ -85,6 +86,7 @@ def stack(mobile=False) -> str:
 
 
 def social(label, mark, col) -> str:
+    """mark: an icon name, "crest" for the CrestClient logo, or one brush character."""
     H = 64
     tp, tw = text_path(label, 62, 39.5, 21, "sans600", "#fffaf0")
     W = 206
@@ -92,7 +94,10 @@ def social(label, mark, col) -> str:
          f'<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="{mix(col, "#0b0f1f", .72)}"/><stop offset="1" stop-color="{INK}"/></linearGradient>'
          f'<clipPath id="c"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17"/></clipPath></defs><g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="url(#g)"/>'
          f'<path class="sheen" d="M0,0h46l-26,{H}h-46Z" fill="#fff" opacity=".08"/>']
-    s.append(icon(mark, 36, 32, 26, col) if mark in ICONS else brush(mark, 19, 44, 32, col))
+    if mark == "crest":
+        s.append(f'<path transform="translate(23 18) scale(.29)" d="{CREST_MARK}" fill="{col}"/>')
+    else:
+        s.append(icon(mark, 36, 32, 26, col) if mark in ICONS else brush(mark, 19, 44, 32, col))
     s.append(tp + "</g>")
     s.append(f'<rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17" fill="none" stroke="{col}" stroke-opacity=".6" stroke-width="1.6"/></svg>')
     return "".join(s)
