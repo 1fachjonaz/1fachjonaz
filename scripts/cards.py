@@ -1,0 +1,408 @@
+"""Project cards. Each project owns one small scene; copy lives in PROJECTS."""
+from __future__ import annotations
+
+import math
+import random
+
+from scenery import (SCENE_CSS, brush, cumulus, full_moon, milky_way, mix, petals, poly_ridge,
+                     radial, ridge_path, torii, vgrad)
+from theme import GOLD, SILVER, sparkle, stars, svg_open, text_path
+
+CSS = SCENE_CSS + """
+@keyframes dot{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes flame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.8)}}
+@keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@keyframes roll{to{transform:translateX(var(--roll))}}
+@keyframes scan{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--scan))}}
+.dot{animation:dot 2s ease-in-out infinite}
+.bob{animation:bob 7s ease-in-out infinite;animation-delay:var(--o,0s)}
+.flame{transform-box:fill-box;transform-origin:top;animation:flame .28s linear infinite}
+.eq{transform-box:fill-box;transform-origin:bottom;animation:eq var(--d) ease-in-out infinite;animation-delay:var(--o)}
+"""
+
+
+# --------------------------------------------------------------- MLBClient ---
+
+def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ffc3da", "#f7639f")) -> str:
+    """Floating block island with a blossom tree; hidden faces are culled, rest painted back to front."""
+    R = 7
+    vox = {}
+    for x in range(-R, R + 1):
+        for y in range(-R, R + 1):
+            d = math.hypot(x, y) + rng.uniform(-.5, .5)
+            if d > R:
+                continue
+            h = 1 if (x < -2 and y < 1 and d < 6) else 0
+            depth = int((R - d) * .8 + rng.uniform(0, 1.6)) + 1
+            for z in range(-depth, h + 1):
+                vox[x, y, z] = top if z == h else ("#5b4260" if z > h - 2 else "#3d3557")
+    for x, y in [(3, 1), (3, 2), (4, 1), (4, 2), (2, 2), (3, 3), (4, 3)]:      # pond
+        if (x, y, 0) in vox:
+            vox[x, y, 0] = "#74d4ff"
+    tx, ty = -2, -2
+    for z in range(2, 8):
+        vox[tx, ty, z] = "#6b3f52"
+    vox[tx + 1, ty, 6] = vox[tx, ty + 1, 5] = "#6b3f52"
+    for x in range(-6, 4):
+        for y in range(-6, 4):
+            for z in range(6, 13):
+                q = ((x - tx) / 4.1) ** 2 + ((y - ty) / 4.1) ** 2 + ((z - 9) / 2.9) ** 2
+                if q + rng.uniform(-.14, .2) < 1:
+                    vox.setdefault((x, y, z), rng.choice(leaf))
+    for x, y in [(4, -3), (0, 5), (-5, 3)]:                                     # lanterns
+        z = 1
+        while (x, y, z) in vox:
+            z += 1
+        if (x, y, z - 1) in vox:
+            vox[x, y, z], vox[x, y, z + 1] = "#4b3a55", "#ffd98a"
+    for x, y in [(1, -5), (5, 0), (-1, 4), (2, 5), (-4, 1), (-6, 0), (1, 0)]:   # flowers
+        z = 1
+        while (x, y, z) in vox:
+            z += 1
+        if (x, y, z - 1) in vox and vox[x, y, z - 1] == top and rng.random() < .9:
+            vox[x, y, z] = "~" + rng.choice(["#ffe08a", "#ff9cc4", "#d6f3ff"])
+    a, b = s * .866, s * .5
+    out, glows = [], []
+    for (x, y, z), c in sorted(vox.items(), key=lambda v: (v[0][0] + v[0][1] + v[0][2], v[0][2])):
+        px, py = cx + (x - y) * a, cy + (x + y) * b - z * s
+        if c[0] == "~":
+            out.append(f'<path d="M{px - 2:.1f},{py + b:.1f}v{-s * .55:.1f}h4v{s * .55:.1f}Z" fill="{c[1:]}"/>')
+            continue
+        solid = lambda p: p in vox and vox[p][0] != "~"
+        lit = c == "#ffd98a"
+        j = 0 if lit else rng.uniform(-.06, .06)
+        base = mix(c, "#ffffff" if j > 0 else "#000000", abs(j))
+        if not solid((x, y, z + 1)):
+            out.append(f'<path d="M{px:.1f},{py:.1f}l{a:.1f},{b:.1f}l{-a:.1f},{b:.1f}l{-a:.1f},{-b:.1f}Z" fill="{mix(base, "#ffe9f4", .22)}"/>')
+        if not solid((x, y + 1, z)):
+            out.append(f'<path d="M{px - a:.1f},{py + b:.1f}l{a:.1f},{b:.1f}v{s:.1f}l{-a:.1f},{-b:.1f}Z" fill="{base if lit else mix(base, "#1a0b2e", .3)}"/>')
+        if not solid((x + 1, y, z)):
+            out.append(f'<path d="M{px + a:.1f},{py + b:.1f}l{-a:.1f},{b:.1f}v{s:.1f}l{a:.1f},{-b:.1f}Z" fill="{base if lit else mix(base, "#1a0b2e", .5)}"/>')
+        if lit:
+            glows.append(f'<circle cx="{px:.0f}" cy="{py + s:.0f}" r="{s * 3.4:.0f}" fill="url(#lamp)"/>')
+    return f'<g stroke-linejoin="round">{"".join(out)}</g>{"".join(glows)}'
+
+
+def pixel_moon(cx, cy, px, color, dark) -> str:
+    d, e = [], []
+    for i in range(-7, 8):
+        for j in range(-7, 8):
+            if math.hypot(i, j) < 7.3:
+                (e if (i, j) in {(-3, -2), (-2, -2), (-3, -1), (2, 1), (3, 1), (3, 2), (0, -5), (1, -5), (-1, 4), (-4, 3), (4, -3)} else d).append(
+                    f"M{cx + i * px - px / 2:.1f},{cy + j * px - px / 2:.1f}h{px + .4}v{px + .4}h{-px - .4}Z")
+    return f'<path d="{"".join(d)}" fill="{color}"/><path d="{"".join(e)}" fill="{dark}"/>'
+
+
+def scene_mlb(W, H, rng, a, b):
+    ix, iy = (W * .74, H * .56) if W > 1000 else (W * .5, H * .4)
+    g = ["<defs>" + vgrad("sk", (0, "#0b0618"), (.45, "#2a0f3a"), (.8, "#74265f"), (1, "#c14d7f")) + radial("mg", "#ffc3da", .7, .35, .25)
+         + radial("lamp", "#ffd98a", .75, .3, .22) + "</defs>", f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
+         stars(rng, 110, 0, 0, W, H * .75, twinkle=.35, avoid=((40, 100, 700, 380),) if W > 1000 else ())]
+    mx, my = ix + (190 if W > 1000 else 130), iy - (120 if W > 1000 else 130)
+    g.append(f'<circle cx="{mx}" cy="{my}" r="230" fill="url(#mg)"/>' + pixel_moon(mx, my, 10, "#ffeef5", "#f3bcd2"))
+    tones = ("#4b1a4e", "#96406f", "#ff9cc4")
+    g.append(f'<g class="cl" style="--d:40s">{cumulus(rng, W * .9, H * .98, W * .42, H * .42, *tones, lx=-.5, ly=-.7, n=20)}'
+             f'{cumulus(rng, W * .42, H * 1.02, W * .5, H * .3, *tones, lx=.6, ly=-.6, n=20)}</g>')
+    g.append(f'<g class="bob">{voxel_island(rng, ix, iy, 15 if W > 1000 else 15.5)}</g>')
+    for dx, dy, o in [(-235, -40, 2), (228, 92, 4), (-190, 95, 5.5)]:
+        k = 11
+        x, y = ix + dx, iy + dy
+        g.append(f'<g class="bob" style="--o:-{o}s"><path d="M{x},{y}l{k},{k * .58:.1f}l{-k},{k * .58:.1f}l{-k},{-k * .58:.1f}Z" fill="#ffc3da"/>'
+                 f'<path d="M{x - k},{y + k * .58:.1f}l{k},{k * .58:.1f}v{k}l{-k},{-k * .58:.1f}Z" fill="#a84278"/>'
+                 f'<path d="M{x + k},{y + k * .58:.1f}l{-k},{k * .58:.1f}v{k}l{k},{-k * .58:.1f}Z" fill="#7a2c60"/></g>')
+    g.append(petals(rng, 14, W * (.62 if W > 1000 else .1), W, H, ("#ffc3da", "#ff8fbd"), (-90, 60)))
+    return "".join(g)
+
+
+# ---------------------------------------------------------------- launcher ---
+
+def scene_launcher(W, H, rng, a, b):
+    x, y = W * .66, H * .3
+    g = ["<defs>" + vgrad("sk", (0, "#050817"), (.5, "#101c4a"), (.85, "#2f4a96"), (1, "#7d8fd6")) + radial("fl", "#ffd48a", .9, .3, .35)
+         + radial("mg", "#cfe0ff", .5, .35, .15) + vgrad("fire", (0, "#fff6da"), (.3, "#ffd070"), (1, "#ff7a3c", 0))
+         + vgrad("tr", (0, "#ffe2a8", .9), (1, "#8fa3ff", .0)) + "</defs>", f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
+         milky_way(rng, 0, H * .6, W * .8, 0, 90, 200), stars(rng, 80, 0, 0, W, H * .7, twinkle=.4)]
+    g.append(f'<circle cx="{W * .2:.0f}" cy="{H * .32:.0f}" r="90" fill="url(#mg)"/>' + full_moon(W * .2, H * .32, 27, "#eaf1ff", "#b9c8ee", "#93a5d6", "sm"))
+    # constellation of a rocket path
+    pts = [(W * .33, H * .3), (W * .42, H * .16), (W * .53, H * .2), (W * .85, H * .1), (W * .93, H * .26)]
+    g.append(f'<path d="M{"L".join(f"{p[0]:.0f},{p[1]:.0f}" for p in pts)}" stroke="#cfe0ff" stroke-opacity=".3" stroke-dasharray="3 6" fill="none"/>')
+    g += [sparkle(px, py, 5, "#eaf1ff", d=3 + i, o=i) for i, (px, py) in enumerate(pts)]
+    g.append(f'<path d="{ridge_path(poly_ridge(rng, H * .66, 26, W, H, 40), H)}" fill="#1a2760"/>')
+    g.append(f'<circle cx="{x}" cy="{y + 96}" r="86" fill="url(#fl)"/>')
+    g.append(f'<g class="cl" style="--d:18s;--a:-5px;--b:5px">{cumulus(rng, W * .5, H * .76, W * 1.3, H * .3, "#2b3a7c", "#7f8fd4", "#ffe2b0", lx=0, ly=-1, at=[(.12, .5, .1), (.32, .62, .12), (.25, .5, .3), (-.5, .22, .3)])}</g>')
+    # rocket
+    g.append(f'<g class="bob"><g transform="translate({x} {y}) rotate(4)">'
+             '<path class="flame" d="M-13,58 Q0,66 13,58 Q12,96 0,128 Q-12,96 -13,58Z" fill="url(#fire)"/>'
+             '<path d="M-20,22 L-40,58 L-38,70 L-16,56Z M20,22 L40,58 L38,70 L16,56Z" fill="#e6b877"/><path d="M20,22 L40,58 L38,70 L16,56Z" fill="#b98848"/>'
+             '<path d="M0,-74 C19,-50 26,-22 25,10 C24,32 20,50 15,60 L-15,60 C-20,50 -24,32 -25,10 C-26,-22 -19,-50 0,-74Z" fill="#f4f6ff"/>'
+             '<path d="M0,-74 C19,-50 26,-22 25,10 C24,32 20,50 15,60 L3,60 C10,40 12,20 12,0 C12,-30 8,-54 0,-74Z" fill="#aebae6"/>'
+             '<path d="M0,-74 C9,-62 16,-50 20,-36 L-20,-36 C-16,-50 -9,-62 0,-74Z" fill="#e6b877"/>'
+             '<circle cy="-8" r="13" fill="#24316e"/><circle cy="-8" r="13" fill="none" stroke="#e6b877" stroke-width="3"/>'
+             '<path d="M-2,-17 a9,9 0 1,0 9,13 a7.4,7.4 0 0,1 -9,-13Z" fill="#fff4d6"/>'
+             '<path d="M-4,34 h8 v34 l-4,8 l-4,-8Z" fill="#b98848"/></g></g>')
+    return "".join(g)
+
+
+# ------------------------------------------------------------ Crest Studios ---
+
+def scene_studios(W, H, rng, a, b):
+    cx, cy, r = W * .713, H * .31, 70
+    hz = H * .535
+    g = ["<defs>" + vgrad("sk", (0, "#160a24"), (.3, "#4a1838"), (.48, "#b2463c"), (.54, "#ffb26b"), (.541, "#5a2440"), (1, "#12081c"))
+         + radial("sg", "#ffd9a0", .85, .32, .4) + vgrad("sun", (0, "#fff3d0"), (1, "#ff9a5c")) + f'<clipPath id="ap"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/>', stars(rng, 40, 0, 0, W, H * .22, twinkle=.4)]
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="200" fill="url(#sg)"/>')
+    g.append(f'<clipPath id="hz"><rect width="{W}" height="{hz:.0f}"/></clipPath><g clip-path="url(#hz)"><g class="cl" style="--d:36s">{cumulus(rng, W * .12, hz, W * .46, H * .24, "#5a1f3c", "#b04a4a", "#ffc58a", lx=.7, ly=-.5)}'
+             f'{cumulus(rng, W * .98, hz, W * .3, H * .2, "#5a1f3c", "#b04a4a", "#ffc58a", lx=-.8, ly=-.3)}</g></g>')
+    # sun as a lens iris
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="{r + 13}" fill="#1b0d1e"/><circle cx="{cx}" cy="{cy}" r="{r + 13}" fill="none" stroke="#ffcf9a" stroke-width="2"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r + 5}" fill="none" stroke="#ff8a5c" stroke-dasharray="2 7" stroke-width="4" opacity=".8"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#sun)"/><g clip-path="url(#ap)"><g class="spin" style="--d:50s"><circle cx="{cx}" cy="{cy}" r="{r * 1.6}" fill="none"/>')
+    n, inner = 7, r * .5
+    for k in range(n):
+        t0, t1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        p0 = (cx + inner * math.cos(t0), cy + inner * math.sin(t0))
+        p1 = (cx + inner * math.cos(t1), cy + inner * math.sin(t1))
+        dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+        q = (p0[0] + dx * 4.2, p0[1] + dy * 4.2)
+        q0 = (cx + 3 * r * math.cos(t0 + .2), cy + 3 * r * math.sin(t0 + .2))
+        g.append(f'<path d="M{p0[0]:.1f},{p0[1]:.1f}L{q[0]:.1f},{q[1]:.1f}L{q0[0]:.1f},{q0[1]:.1f}Z" fill="{mix("#3a1730", "#7a2f3e", k / n)}" stroke="#ffb27a" stroke-opacity=".55" stroke-width="1"/>')
+    g.append("</g></g>")
+    # sea: sun glitter as an audio meter
+    for i in range(46):
+        x = W * (i + .5) / 46
+        near = math.exp(-((x - cx) / (W * .2)) ** 2)
+        h = 5 + 40 * near * rng.uniform(.5, 1) + rng.uniform(0, 7)
+        g.append(f'<rect class="eq" style="transform-origin:top;--d:{rng.uniform(1.1, 2.4):.2f}s;--o:-{rng.uniform(0, 2):.2f}s" x="{x - 3:.1f}" y="{hz + 3:.0f}" width="6" height="{h:.0f}" rx="3" '
+                 f'fill="{mix("#c4555a", "#ffe0a8", near)}" opacity="{.3 + .6 * near:.2f}"/>')
+    # viewfinder
+    L = 26
+    x0, y0, x1, y1 = W * .713 - 138, 34, W * .713 + 138, hz - 14
+    g.append(f'<path d="M{x0},{y0 + L}V{y0}h{L} M{x1 - L},{y0}H{x1}v{L} M{x0},{y1 - L}V{y1}h{L} M{x1 - L},{y1}H{x1}v{-L}" stroke="#fff1dc" stroke-width="2.4" fill="none" opacity=".85"/>')
+    g.append(f'<circle class="dot" cx="{x1 - 78}" cy="{y0 + 25}" r="6.5" fill="#ff4358"/>' + text_path("REC", x1 - 63, y0 + 31, 17, "sans600", "#fff1dc", ls=2)[0])
+    return "".join(g)
+
+
+# --------------------------------------------------------------- Moon Clips ---
+
+def scene_clips(W, H, rng, a, b):
+    cx, cy = W * .6, H * .32
+    fw, fh, pitch = 128, 96, 142
+    g = ["<defs>" + vgrad("sk", (0, "#040a1a"), (.55, "#0b2a50"), (1, "#2f78a8")) + radial("mg", "#aee4ff", .65, .35, .22)
+         + f'<clipPath id="fc"><rect x="{-fw / 2}" y="{-fh / 2}" width="{fw}" height="{fh}" rx="7"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/>', stars(rng, 90, 0, 0, W, H * .7, twinkle=.4), f'<circle cx="{cx}" cy="{cy}" r="230" fill="url(#mg)"/>']
+    g.append(f'<g class="cl" style="--d:38s">{cumulus(rng, W * .2, H * .72, W * .6, H * .26, "#123a63", "#3f86b4", "#c4efff", lx=.6, ly=-.7)}'
+             f'{cumulus(rng, W * .95, H * .74, W * .5, H * .3, "#123a63", "#3f86b4", "#c4efff", lx=-.6, ly=-.7)}</g>')
+    # film strip: 8 moon phases, rolls by a full cycle and loops seamlessly
+    strip = [f'<rect x="-900" y="{-fh / 2 - 22}" width="3400" height="{fh + 44}" fill="#050b18"/>']
+    holes = "".join(f"M{x},{-fh / 2 - 15}h11v8h-11ZM{x},{fh / 2 + 7}h11v8h-11Z" for x in range(-900, 2500, 23))
+    strip.append(f'<path d="{holes}" fill="#8fd6ff" opacity=".55"/>')
+    for i in range(-5, 16):
+        ph = ((i + 4) % 8) / 8
+        x = i * pitch
+        mr = 27
+        k = math.cos(2 * math.pi * ph)
+        side = 1 if ph < .5 else 0
+        lit = f"M0,{-mr}A{mr},{mr} 0 0,{side} 0,{mr}A{abs(k) * mr:.1f},{mr} 0 0,{(1 if k < 0 else 0) if side else (0 if k < 0 else 1)} 0,{-mr}Z"
+        strip.append(f'<g transform="translate({x} 0)"><g clip-path="url(#fc)"><rect x="{-fw / 2}" y="{-fh / 2}" width="{fw}" height="{fh}" fill="{("#12315a", "#173e6b")[i % 2]}"/>'
+                     f'<circle r="{mr}" fill="#0b1f3d"/><path d="{lit}" fill="#f2fbff"/><path d="M-70,50 L-40,24 L-18,38 L14,18 L44,36 L70,22 V60 H-70Z" fill="#081628"/></g></g>')
+    g.append(f'<g transform="translate({cx} {cy}) rotate(-9)"><g style="--roll:{-8 * pitch}px;animation:roll 46s linear infinite">{"".join(strip)}</g>'
+             f'<rect x="{-fw / 2 - 9}" y="{-fh / 2 - 30}" width="{fw + 18}" height="{fh + 60}" rx="12" fill="none" stroke="#d6f3ff" stroke-width="3"/>'
+             f'<path d="M-9,{-fh / 2 - 46} h18 l-9,12Z" fill="#d6f3ff"/></g>')
+    return "".join(g)
+
+
+# ----------------------------------------------------------- Mooncrest Group ---
+
+def scene_group(W, H, rng, a, b):
+    cx, cy = W * .62, H * .32
+    g = ["<defs>" + vgrad("sk", (0, "#070a16"), (.5, "#1b2242"), (1, "#66709f")) + radial("mg", "#fff0cf", .5, .35, .18)
+         + '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#e6b877"/><stop offset="1" stop-color="#a8773c"/></linearGradient>'
+         + f'<mask id="cm"><rect width="{W}" height="{H}" fill="#fff"/><circle cx="{cx + 25}" cy="{cy - 13}" r="55" fill="#000"/></mask>'
+         + f'<clipPath id="wv"><circle cx="{cx}" cy="{cy}" r="78"/></clipPath></defs>', f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
+         stars(rng, 90, 0, 0, W, H * .7, color=SILVER, twinkle=.4), f'<circle cx="{cx}" cy="{cy}" r="230" fill="url(#mg)"/>']
+    g.append(f'<g class="cl" style="--d:44s">{cumulus(rng, W * .5, H * .74, W * 1.2, H * .3, "#2a3158", "#6c78a8", "#e8edfb", lx=.2, ly=-.9, peaks=4)}</g>')
+    # family crest: ring, crescent, waves
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="100" fill="#0d1226" opacity=".88"/><circle cx="{cx}" cy="{cy}" r="100" fill="none" stroke="url(#gd)" stroke-width="5"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="86" fill="none" stroke="url(#gd)" stroke-width="1.6"/>'
+             f'<g class="spin" style="--d:70s"><circle cx="{cx}" cy="{cy}" r="116" fill="none" stroke="#e6b877" stroke-opacity=".5" stroke-width="7" stroke-dasharray="1.5 13.68"/></g>')
+    g.append('<g clip-path="url(#wv)">')
+    for row in range(3):
+        for i in range(-4, 5):
+            x, y = cx + i * 36 + (18 if row % 2 else 0), cy + 50 + row * 13
+            g.append(f'<circle cx="{x}" cy="{y}" r="18" fill="#0d1226" stroke="#e6b877" stroke-width="1.8"/><circle cx="{x}" cy="{y}" r="11" fill="none" stroke="#e6b877" stroke-width="1.6"/><circle cx="{x}" cy="{y}" r="4" fill="#e6b877"/>')
+    g.append(f'</g><circle cx="{cx}" cy="{cy - 6}" r="58" fill="url(#gd)" mask="url(#cm)"/>' + sparkle(cx + 27, cy - 22, 15, "#fff3d6", d=4))
+    return "".join(g)
+
+
+# ------------------------------------------------------------------ planned ---
+
+def scene_engine(W, H, rng, a, b):
+    hz = H * .47
+    g = ["<defs>" + vgrad("sk", (0, "#080616"), (.6, "#2a1a66"), (1, "#6b48c9")) + radial("mg", "#c9b8ff", .7, .35, .25) + f'<clipPath id="hf"><rect x="{W * .5}" width="{W}" height="{H}"/></clipPath></defs>',
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/>', stars(rng, 60, 0, 0, W, hz, twinkle=.4),
+         f'<circle cx="{W * .5}" cy="{hz * .56:.0f}" r="150" fill="url(#mg)"/><circle cx="{W * .5}" cy="{hz * .56:.0f}" r="54" fill="none" stroke="#e2d8ff" stroke-dasharray="3 5" stroke-width="1.6"/>',
+         f'<g clip-path="url(#hf)">{full_moon(W * .5, hz * .56, 54, "#f7f2ff", "#cbb9ff", "#a793e6", "em")}</g>']
+    cols, rows = 9, 4
+    P = [[(W * (i - .5) / (cols - 2) + (rng.uniform(-9, 9)), hz + 74 - j * 34 - (rng.uniform(8, 44) * (j > 0)) * (1.25 - abs(i / (cols - 1) - .5))) for i in range(cols)] for j in range(rows)]
+    wire, fill = [], []
+    for j in range(rows - 1):
+        for i in range(cols - 1):
+            q = P[j][i], P[j][i + 1], P[j + 1][i + 1], P[j + 1][i]
+            for tri in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
+                d = "M" + "L".join(f"{x:.0f},{y:.0f}" for x, y in tri) + "Z"
+                wire.append(d)
+                fill.append(f'<path d="{d}" fill="{mix("#2b1b66", "#b49bff", rng.uniform(.05, .75) * (.45 + j * .2))}"/>')
+    g.append(f'<path d="{"".join(wire)}" fill="#0f0a2a" stroke="#b49bff" stroke-width="1.1" stroke-opacity=".85"/><g clip-path="url(#hf)">{"".join(fill)}</g>')
+    g.append(f'<rect y="{hz + 72:.0f}" width="{W}" height="{H}" fill="#0f0a2a"/>')
+    for i in range(-9, 10):
+        g.append(f'<path d="M{W / 2 + i * 16},{hz + 72:.0f}L{W / 2 + i * 120},{H}" stroke="#9b7dff" stroke-opacity=".35"/>')
+    y, st = hz + 76, 7
+    while y < H:
+        g.append(f'<path d="M0,{y:.0f}H{W}" stroke="#9b7dff" stroke-opacity=".35"/>')
+        y += st
+        st *= 1.35
+    g.append(f'<g style="--scan:0px"><path d="M{W * .5},26V{hz + 72:.0f}" stroke="#f0eaff" stroke-width="2"/><path d="M{W * .5 - 8},{hz * .56 - 6:.0f}l-8,6l8,6M{W * .5 + 8},{hz * .56 - 6:.0f}l8,6l-8,6" stroke="#f0eaff" stroke-width="2.2" fill="none"/></g>')
+    return "".join(g)
+
+
+def scene_filenest(W, H, rng, a, b):
+    cx, cy = W * .5, H * .43
+    g = ["<defs>" + vgrad("sk", (0, "#04100f"), (.6, "#0c3a35"), (1, "#2c8a6c")) + radial("mg", "#c8f7e4", .6, .35, .22) + radial("fg", "#7dffcf", .5, .35, .2) + "</defs>",
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/>', stars(rng, 60, 0, 0, W, H * .5, twinkle=.4),
+         f'<circle cx="{cx + 40}" cy="{cy - 80}" r="190" fill="url(#mg)"/>', full_moon(cx + 40, cy - 82, 82, "#f2fff9", "#bfeed9", "#93cdb4", "nm")]
+    g.append(f'<g class="cl" style="--d:36s">{cumulus(rng, W * .15, H * .66, W * .9, H * .2, "#0e3f39", "#2f8a70", "#c8f7e4", lx=.4, ly=-.8)}{cumulus(rng, W * .95, H * .68, W * .8, H * .22, "#0e3f39", "#2f8a70", "#c8f7e4", lx=-.4, ly=-.8)}</g>')
+    # branch
+    g.append(f'<path d="M-10,{cy + 96} C{W * .25},{cy + 66} {W * .5},{cy + 92} {W * .72},{cy + 70} S{W * .95},{cy + 50} {W + 10},{cy + 26} L{W + 10},{cy + 42} C{W * .9},{cy + 72} {W * .6},{cy + 102} {W * .4},{cy + 96} S{W * .1},{cy + 106} -10,{cy + 122}Z" fill="#061512"/>')
+
+    def folder(x, y, w, c, op):
+        h = w * .72
+        return (f'<path d="M{x},{y + 7} q0,-7 7,-7 h{w * .3:.0f} l8,9 h{w * .7 - 22:.0f} q7,0 7,7 v{h - 22:.0f} q0,7 -7,7 h{-w + 14:.0f} q-7,0 -7,-7Z" fill="{mix(c, "#04201b", .45)}"/>'
+                f'<path d="M{x},{y + 22} h{w} v{h - 20:.0f} q0,7 -7,7 h{-w + 14} q-7,0 -7,-7Z" fill="{c}" opacity="{op}"/><path d="M{x},{y + 22} h{w}" stroke="#effff8" stroke-width="1.4"/>')
+    g.append(f'<circle cx="{cx}" cy="{cy + 20}" r="130" fill="url(#fg)"/>')
+    for dx, dy, w, c, o in [(-88, 2, 74, "#4fd1a1", 0), (16, -8, 80, "#3db88c", 2.1), (-38, -46, 82, "#c8f7e4", 4)]:
+        g.append(f'<g class="bob" style="--o:-{o}s">{folder(cx + dx, cy + dy, w, c, .96)}</g>')
+    # nest
+    nest = []
+    for i in range(34):
+        s1 = rng.uniform(86, 116)
+        yy = cy + rng.uniform(46, 66)
+        nest.append(f'<path d="M{cx - s1:.0f},{yy:.0f}Q{cx + rng.uniform(-24, 24):.0f},{cy + rng.uniform(84, 128):.0f} {cx + rng.uniform(86, 116):.0f},{cy + rng.uniform(46, 66):.0f}" stroke="{rng.choice(["#1f6b55", "#4fd1a1", "#0c3029", "#2c8a6c", "#0c3029"])}" stroke-width="{rng.uniform(1.6, 3.6):.1f}" stroke-linecap="round"/>')
+    g.append(f'<path d="M{cx - 98},{cy + 56} Q{cx},{cy + 128} {cx + 98},{cy + 56} Q{cx},{cy + 84} {cx - 98},{cy + 56}Z" fill="#0c3029"/><g fill="none">{"".join(nest)}</g>')
+    for lx, ly, rot in [(W * .06, cy + 92, -30), (W * .16, cy + 84, 20), (W * .88, cy + 50, -50), (W * .95, cy + 40, 10), (W * .8, cy + 74, 60)]:
+        g.append(f'<path transform="translate({lx:.0f} {ly:.0f}) rotate({rot})" d="M0,0C6,-13 24,-14 34,-4C24,6 8,8 0,0Z" fill="#1f6b55"/>')
+    return "".join(g)
+
+
+def scene_relay(W, H, rng, a, b):
+    vx, vy = W * .5, H * .44
+    g = ["<defs>" + vgrad("sk", (0, "#120806"), (.5, "#5a2410"), (1, "#1c0d08")) + radial("mg", "#ffe2a8", 1, .25, .55) + radial("fg", "#ffae42", .6, .4, .25) + "</defs>",
+         f'<rect width="{W}" height="{H}" fill="url(#sk)"/><circle cx="{vx}" cy="{vy}" r="230" fill="url(#fg)"/><circle cx="{vx}" cy="{vy - 4}" r="70" fill="url(#mg)"/>']
+    g.append(f'<path d="M{vx - 8},{vy + 14}L{-40},{H}H{W + 40}L{vx + 8},{vy + 14}Z" fill="#2a120a"/>')
+    n = 11
+    z = [1.22 ** i * 26 for i in range(n)]
+    for i, w in enumerate(z):                       # far gate -> near gate
+        t = i / (n - 1)
+        foot = vy + 14 + (w - 26) * .56
+        g.append(torii(vx, round(foot, 1), w, mix("#ffb04d", "#3a120a", t ** .7), mix("#fff0c4", "#ffae42", t), 1 + t * 2))
+        g.append(f'<path d="M{vx - w * .5:.0f},{foot:.0f}H{vx + w * .5:.0f}" stroke="#ffcf7a" stroke-opacity="{.5 - .3 * t:.2f}" stroke-width="{1 + t * 2:.1f}"/>')
+    for k in range(4):                              # the baton: a light passed from gate to gate
+        for sgn in (-1, 1):
+            g.append(f'<g><circle r="16" fill="url(#mg)"/><circle r="3.4" fill="#fff6dc"/><animateTransform attributeName="transform" type="translate" additive="sum" dur="3.6s" begin="-{k * .9}s" repeatCount="indefinite" '
+                     f'calcMode="spline" keySplines=".6 0 .9 .6" keyTimes="0;1" values="{vx + sgn * 3},{vy + 12};{vx + sgn * 150},{vy + 200}"/></g>')
+    g.append(petals(rng, 9, 0, W, H * .8, ("#ffcf7a", "#ff9a3c"), (-60, 60), (.6, 1)))
+    return "".join(g)
+
+
+# -------------------------------------------------------------------- cards ---
+
+PROJECTS = [
+    # slug, title, status, tags, brush word, accent, light accent, description lines, scene, size
+    ("mlbclient", "MLBClient", "PUBLIC BETA", "MINECRAFT LAUNCHER + FABRIC CLIENT", "桜", "#ff7db2", "#ffc3da",
+     ["A free Minecraft launcher and client with 40+ modules,", "3D cosmetics, emotes and friends.", "In development: the Next Generation update."], scene_mlb, "hero"),
+    ("mooncrest-launcher", "Mooncrest Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
+     ["Install, manage and launch every", "Mooncrest project in one place."], scene_launcher, "half"),
+    ("crest-studios", "Crest Studios", "EARLY DEVELOPMENT", "RUST · SLINT", "映", "#ff8a5c", "#ffd3a8",
+     ["Lightweight streaming and recording", "for Windows. Live preview works today."], scene_studios, "half"),
+    ("moon-clips", "Moon Clips", "IN DEVELOPMENT", "RUST · WINDOWS", "瞬", "#5cc8ff", "#d6f3ff",
+     ["Instant replay, clip library and", "editor for your best gaming moments."], scene_clips, "half"),
+    ("mooncrest-group", "Mooncrest Group", "THE BRAND", "SOFTWARE · GAMES · TOOLS", "月", GOLD, "#fff0cf",
+     ["The name behind it all. Everything", "on this page ships under this crest."], scene_group, "half"),
+    ("mooncrest-engine", "MoonCrest Engine", "PLANNED", "", "創", "#b49bff", "#e2d8ff",
+     ["My own 2D / 3D", "game engine."], scene_engine, "third"),
+    ("filenest", "FileNest", "PLANNED", "", "巣", "#4fd1a1", "#c8f7e4",
+     ["An open-source", "file manager."], scene_filenest, "third"),
+    ("relay", "RELAY", "PLANNED", "", "継", "#ffae42", "#ffe2a8",
+     ["One launcher for", "all your PC games."], scene_relay, "third"),
+]
+SIZES = {"hero": (1200, 470), "hero-m": (600, 640), "half": (600, 440), "third": (400, 500), "third-m": (400, 262)}
+
+
+def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
+    W, H = SIZES[size]
+    rng = random.Random(slug)
+    hero = size == "hero"
+    s = [svg_open(W, H, f"{title} ({status.lower()}): {' '.join(desc)}", CSS), "<defs>",
+         f'<clipPath id="card"><rect width="{W}" height="{H}" rx="24"/></clipPath>',
+         '<linearGradient id="scrim" x1="0" x2="1"><stop offset="0" stop-color="#070511" stop-opacity=".86"/><stop offset=".62" stop-color="#070511" stop-opacity=".35"/><stop offset="1" stop-color="#070511" stop-opacity="0"/></linearGradient>'
+         if hero else vgrad("scrim", (0, "#06060f", 0), (.3, "#06060f", .72), (.55, "#06060f", .93), (1, "#06060f", .97)),
+         f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{b}" stop-opacity=".75"/><stop offset=".5" stop-color="{a}" stop-opacity=".25"/><stop offset="1" stop-color="{a}" stop-opacity=".7"/></linearGradient>',
+         '</defs><g clip-path="url(#card)">',
+         f'<g transform="translate(0 -72)">{scene(400, 500, rng, a, b)}</g>' if size == "third-m" else scene(W, H, rng, a, b)]
+    k = {"hero": 1.12, "hero-m": 1.12, "half": 1.0, "third": .98, "third-m": 1.05}[size]
+    small = size.startswith("third")
+    m = 60 if hero else (28 if small else 32)
+    lh = 29 * k
+    fs = 21 * k
+    ts = {"hero": 92, "hero-m": 74, "half": 52, "third": 44, "third-m": 40}[size]
+    if hero:
+        s.append(f'<rect width="{W * .66:.0f}" height="{H}" fill="url(#scrim)"/>')
+        ytitle = 232
+    else:
+        block = len(desc) * lh + ts + 22
+        ytitle = H - 30 - len(desc) * lh - 8
+        s.append(f'<rect y="{H - block - 92:.0f}" width="{W}" height="{block + 92:.0f}" fill="url(#scrim)"/>')
+    # status chip
+    chip, cw = text_path(status, m + 35, 0, 14.5 * k, "sans600", "#ffffff", ls=1.8)
+    cy = 44 if hero else 24
+    s.append(f'<rect x="{m}" y="{cy}" width="{cw + 54:.0f}" height="34" rx="17" fill="#070511" fill-opacity=".66" stroke="{a}" stroke-opacity=".8"/>'
+             f'<circle{"" if status == "PLANNED" else " class=" + chr(34) + "dot" + chr(34)} cx="{m + 20}" cy="{cy + 17}" r="5" fill="{"none" if status == "PLANNED" else a}" stroke="{a}" stroke-width="1.8"/>'
+             f'<g transform="translate(0 {cy + 17 + 5.2 * k:.1f})">{chip}</g>')
+    # brush character
+    if hero:
+        s.append(brush(word, 520, 236, 104, a, .9))
+    else:
+        bs = 60 if size != "hero-m" else 84
+        s.append(brush(word, W - m - bs, ytitle - (50 if size == "third" else 0), bs, b, .92))
+    tmax = W - 2 * m - (0 if hero else 0 if size == "third" else 74)
+    _, tw = text_path(title, 0, 0, ts, "serif")
+    ts = min(ts, ts * tmax / tw)
+    s.append(text_path(title, m - 2, ytitle, ts, "serif", "#fffaf0")[0])
+    y = ytitle + lh + (12 if hero else 6)
+    for i, line in enumerate(desc):
+        s.append(text_path(line, m, y + i * lh, fs, "sans", "#e3e2f0")[0])
+    if tags:
+        if hero:
+            s.append(text_path(tags, m + 2, ytitle - 96, 15, "sans600", b, ls=3.4)[0])
+        else:
+            s.append(text_path(tags, m + 1, ytitle - ts * .92, 14.5, "sans600", b, ls=2.6)[0])
+    s.append(f'</g><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="23" fill="none" stroke="url(#edge)" stroke-width="2"/></svg>')
+    return "".join(s)
+
+
+def cards() -> dict:
+    out = {}
+    for p in PROJECTS:
+        out[p[0]] = card(*p)
+        if p[-1] == "hero":
+            q = list(p)
+            q[7] = ["A free Minecraft launcher and client with", "40+ modules, cosmetics and emotes.", "Next Generation update in development."]
+            q[-1] = "hero-m"
+            q[3] = "LAUNCHER + FABRIC CLIENT"
+            out[p[0] + "-mobile"] = card(*q)
+        elif p[-1] == "third":                       # landscape crop for phones
+            q = list(p)
+            q[7], q[-1] = [" ".join(p[7])], "third-m"
+            out[p[0] + "-mobile"] = card(*q)
+    return out

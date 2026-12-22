@@ -9,6 +9,7 @@ on:
     paths:
       - "scripts/generate_stats.py"
       - "scripts/theme.py"
+      - "scripts/scenery.py"
       - ".github/workflows/stats.yml"
 
 permissions:

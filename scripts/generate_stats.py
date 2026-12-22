@@ -1,8 +1,8 @@
-"""Renders the anime-styled GitHub stats cards from real GitHub data.
+"""Renders the anime-styled GitHub activity card from real GitHub data.
 
 Runs in GitHub Actions (see .github/workflows/stats.yml) with the built-in
 GITHUB_TOKEN, so no third-party stats service is involved and nothing can
-rate-limit or break the cards. Output: assets/generated/{stats,activity}.svg
+rate-limit or break the cards. Output: assets/generated/stats{,-mobile}.svg
 
     GITHUB_TOKEN=... python scripts/generate_stats.py           # live data
     python scripts/generate_stats.py --fixture data.json        # local test
@@ -17,8 +17,8 @@ import os
 import random
 import urllib.request
 
-from theme import (CJK, GOLD, INK, MIST, MOON, NAVY, ROOT, SILVER, crescent, glow_filter,
-                   moon_grad, sparkle, stars, svg_open, text_path, write)
+from scenery import milky_way, poly_ridge, radial, ridge_path, torii, vgrad
+from theme import GOLD, MIST, ROOT, sparkle, svg_open, text_path, write
 
 USER = os.environ.get("GH_USER", "1fachjonaz")
 OUT = ROOT / "assets" / "generated"
@@ -106,134 +106,112 @@ def summarize(u: dict) -> dict:
     }
 
 
-# ------------------------------------------------------------------ cards ----
-
-def _frame(W, H, title, rng, accent="#8fa3ff"):
-    s = [svg_open(W, H, title, "@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}.pulse{animation:pulse 3.2s ease-in-out infinite}")]
-    s.append("<defs>" + moon_grad() + glow_filter("glow", 2.6) +
-             f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{INK}"/>'
-             f'<stop offset="1" stop-color="#161538"/></linearGradient>'
-             f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{SILVER}" stop-opacity=".16"/>'
-             f'<stop offset="1" stop-color="{accent}" stop-opacity=".5"/></linearGradient>'
-             f'<clipPath id="card"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs>')
-    s.append(f'<g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#bg)"/>')
-    s.append(stars(rng, 60, 0, 0, W, H, color=SILVER, rmax=1.2, twinkle=.35))
-    return s
-
-
-def _close(s, W, H):
-    s.append(f'</g><rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="24" fill="none" stroke="url(#edge)" stroke-width="1.5"/></svg>')
-    return "".join(s)
-
+# ------------------------------------------------------------------- card ----
 
 def _fmt(n) -> str:
     if n is None:
-        return "—"
+        return "–"
     return f"{n / 1000:.1f}k" if n >= 10000 else f"{n:,}"
 
 
-def stats_card(d: dict | None) -> str:
-    W, H = 1200, 340
-    rng = random.Random("stats")
-    s = _frame(W, H, "GitHub stats and most-used languages", rng)
-    s.append(text_path("GITHUB STATS", 64, 66, 14, "sans600", GOLD, ls=4.5)[0])
-    s.append(f'<text x="226" y="66" style="font:400 15px {CJK};fill:{SILVER};opacity:.6;letter-spacing:4px">記録</text>')
-    tiles = [
-        ("Contributions", "past 12 months", "contributions"), ("Commits", "past 12 months", "commits"),
-        ("Public repos", "owned", "repos"), ("Stars earned", "all repos", "stars"),
-        ("Pull requests", "past 12 months", "prs"), ("Issues", "past 12 months", "issues"),
-    ]
-    for i, (label, sub, key) in enumerate(tiles):
-        col, row = i % 3, i // 3
-        x, y = 64 + col * 180, 104 + row * 108
-        s.append(text_path(_fmt(d[key] if d else None), x, y + 46, 48, "serif", MOON)[0])
-        s.append(text_path(label.upper(), x + 2, y + 72, 12, "sans600", SILVER, ls=2.5, extra=' opacity=".85"')[0])
-        s.append(text_path(sub, x + 2, y + 90, 12, "sans", MIST)[0])
-    # divider
-    s.append(f'<rect x="640" y="56" width="1" height="{H - 112}" fill="{SILVER}" opacity=".14"/>')
-    s.append(sparkle(640.5, 56, 4, GOLD, d=4))
-    # languages
-    lx = 690
-    s.append(text_path("MOST-USED LANGUAGES", lx, 66, 14, "sans600", GOLD, ls=4.5)[0])
-    langs = d["langs"] if d else []
-    bar_w = 450
-    s.append(f'<clipPath id="bar"><rect x="{lx}" y="96" width="{bar_w}" height="12" rx="6"/></clipPath>')
-    s.append(f'<rect x="{lx}" y="96" width="{bar_w}" height="12" rx="6" fill="{SILVER}" opacity=".1"/>')
-    if langs:
-        s.append('<g clip-path="url(#bar)">')
-        x = lx
-        for name, color, frac in langs:
-            w = frac * bar_w
-            s.append(f'<rect x="{x:.2f}" y="96" width="{w + .5:.2f}" height="12" fill="{color}"/>')
-            x += w
-        s.append("</g>")
-        for i, (name, color, frac) in enumerate(langs[:7]):
-            col, row = i % 2, i // 2
-            x, y = lx + col * 236, 150 + row * 44
-            s.append(f'<circle cx="{x + 6}" cy="{y - 5}" r="6" fill="{color}"/>')
-            s.append(text_path(name, x + 22, y, 19, "sans600", MOON)[0])
-            s.append(text_path(f"{frac * 100:.1f}%", x + 210, y, 17, "sans", MIST, anchor="end")[0])
-    else:
-        s.append(text_path("Waiting for the first sync…", lx, 160, 19, "sans", MIST)[0])
-    foot = f"Synced {d['updated']} · github.com/{USER}" if d else "Data appears after the first workflow run"
-    s.append(text_path(foot, W - 64, H - 30, 12, "sans", MIST, anchor="end", extra=' opacity=".75"')[0])
-    return _close(s, W, H)
+TILES = [("contributions", "CONTRIBUTIONS", "past 12 months"), ("commits", "COMMITS", "past 12 months"), ("current", "CURRENT STREAK", "days"),
+         ("longest", "LONGEST STREAK", "days, past 12 months"), ("repos", "PUBLIC REPOS", "owned"), ("stars", "STARS", "all repos")]
+# contributions per day -> star colour, radius
+LEVELS = {1: ("#aeb8ff", 3.4), 2: ("#cfc2ff", 4.4), 3: ("#ffe9c2", 5.4), 4: ("#ffd27d", 6.8)}
 
 
-def activity_card(d: dict | None) -> str:
-    W, H = 1200, 384
-    rng = random.Random("activity")
-    s = _frame(W, H, "Contribution activity and streak", rng, accent=GOLD)
-    s.append(text_path("CONTRIBUTION SKY", 64, 66, 14, "sans600", GOLD, ls=4.5)[0])
-    s.append(f'<text x="278" y="66" style="font:400 15px {CJK};fill:{SILVER};opacity:.6;letter-spacing:4px">星空</text>')
-    figs = [("Current streak", "days", "current"), ("Longest streak", "days · past 12 months", "longest"),
-            ("Contributions", "past 12 months", "contributions")]
-    for i, (label, sub, key) in enumerate(figs):
-        x = 64 + i * 250
-        s.append(text_path(_fmt(d[key] if d else None), x, 140, 52, "serif", MOON if i else GOLD)[0])
-        s.append(text_path(label.upper(), x + 2, 166, 12, "sans600", SILVER, ls=2.5, extra=' opacity=".85"')[0])
-        s.append(text_path(sub, x + 2, 184, 12, "sans", MIST)[0])
-    # moon phase that fills up with the current streak (full moon at 30 days)
-    mx, my, mr = 1080, 110, 40
-    phase = min((d["current"] if d else 0) / 30, 1)
-    s.append(f'<circle cx="{mx}" cy="{my}" r="{mr}" fill="{SILVER}" opacity=".08"/>')
-    if phase > 0:
-        s.append(f'<g filter="url(#glow)">{crescent(mx, my, mr, "ph", cut_dx=.25 + phase * 1.75, cut_dy=0, bg_cut_r=1)}</g>')
-    s.append(text_path("STREAK MOON", mx, my + mr + 28, 11, "sans600", MIST, ls=3, anchor="middle")[0])
+def sky_card(d: dict | None, mobile: bool = False) -> str:
+    """One night sky: numbers on top, the year as a constellation, languages on the horizon."""
+    W, H = (640, 1010) if mobile else (1200, 620)
+    m = 34 if mobile else 56
+    rng = random.Random("sky")
+    css = "@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}.pulse{animation:pulse 3.6s ease-in-out infinite}" \
+          "@keyframes link{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}.link{stroke-dasharray:1;animation:link 3.2s ease-out .4s both}"
+    desc = f"{d['contributions']} contributions, {d['commits']} commits, longest streak {d['longest']} days, {d['repos']} public repos" if d else "waiting for first sync"
+    s = [svg_open(W, H, f"GitHub activity of {USER}: {desc}", css), "<defs>",
+         vgrad("sk", (0, "#070a18"), (.5, "#121540"), (.72, "#2c2560"), (1, "#5a3d78")), radial("st", "#fff1cf", .75, .3, .25),
+         f'<clipPath id="card"><rect width="{W}" height="{H}" rx="24"/></clipPath></defs><g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#sk)"/>']
 
-    weeks = d["weeks"] if d else [[0] * 7 for _ in range(53)]
-    cell = 19.6
-    gx, gy = 64, 222
+    # numbers
+    cols = 3 if mobile else 6
+    cw = (W - 2 * m) / cols
+    top = 84
+    for i, (key, label, sub) in enumerate(TILES):
+        x, y = m + (i % cols) * cw, top + (i // cols) * 128
+        s.append(text_path(_fmt(d[key] if d else None), x, y, 60, "serif", GOLD if key == "current" and d and d[key] else "#fffaf0")[0])
+        s.append(text_path(label, x + 2, y + 28, 12.5, "sans600", "#d5d9f2", ls=1.4)[0])
+        s.append(text_path(sub, x + 2, y + 47, 13, "sans", "#9aa3cc")[0])
+
+    # constellation of the year
+    weeks = (d["weeks"] if d else [[0] * 7 for _ in range(53)])[-53:]
+    gy = 372 if mobile else 206
+    ch = 25 if mobile else 25
+    cell = (W - 2 * m) / len(weeks)
+    s.append(milky_way(rng, -40, gy + 7 * ch, W + 40, gy - 20, 110, n=260))
+    if d and d["first_day"]:
+        start = dt.date.fromisoformat(d["first_day"]) + dt.timedelta(days=7 * (len(d["weeks"]) - len(weeks)))
+        last = -9
+        for wi in range(len(weeks)):
+            day = start + dt.timedelta(days=7 * wi)
+            step = 8 if mobile else 3
+            if day.day <= 7 and wi - last >= step and wi < len(weeks) - 2:
+                last = wi
+                s.append(text_path(day.strftime("%b").upper(), m + wi * cell, gy - 14, 12.5, "sans600", "#9aa3cc", ls=1.6)[0])
     flat = sorted(c for w in weeks for c in w if c)
     q = [flat[int(len(flat) * p)] if flat else 1 for p in (.25, .5, .75)]
-
-    def level(c):
-        if not c:
-            return 0
-        return 1 + sum(c > t for t in q)
-    palette = {1: ("#6f7bd8", 2.3), 2: ("#a99cff", 3.2), 3: ("#e9d8ff", 4.1), 4: (GOLD, 5.2)}
-    for wi, w in enumerate(weeks[-53:]):
+    dust, lit = [], []
+    for wi, w in enumerate(weeks):
         for di, c in enumerate(w):
-            cx, cy = gx + wi * cell + cell / 2, gy + di * cell * .98 + cell / 2
-            lv = level(c)
-            if lv == 0:
-                s.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="1.3" fill="{SILVER}" opacity=".16"/>')
+            # tiny fixed jitter turns the grid into a sky
+            jr = random.Random(wi * 7 + di)
+            x, y = m + (wi + .5) * cell + jr.uniform(-.22, .22) * cell, gy + (di + .5) * ch + jr.uniform(-4, 4)
+            if c:
+                lit.append((x, y, c))
             else:
-                col, r = palette[lv]
-                cls = ' class="pulse"' if lv >= 3 else ""
-                glow = ' filter="url(#glow)"' if lv >= 3 else ""
-                s.append(f'<circle{cls} style="animation-delay:-{rng.uniform(0, 3):.1f}s" cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{col}"{glow}/>')
-    if d and d["first_day"]:
-        start = dt.date.fromisoformat(d["first_day"])
-        seen = set()
-        for wi in range(len(weeks[-53:])):
-            day = start + dt.timedelta(days=7 * wi)
-            if day.day <= 7 and day.month not in seen and wi < 52:
-                seen.add(day.month)
-                s.append(text_path(day.strftime("%b"), gx + wi * cell + 2, gy - 10, 11, "sans600", MIST, ls=1.5)[0])
-    foot = f"Synced {d['updated']}" if d else "Data appears after the first workflow run"
-    s.append(text_path(foot, W - 64, H - 18, 12, "sans", MIST, anchor="end", extra=' opacity=".75"')[0])
-    return _close(s, W, H)
+                dust.append(f"M{x - 1:.1f},{y:.1f}a1,1 0 1,0 2,0a1,1 0 1,0 -2,0")
+    s.append(f'<path d="{"".join(dust)}" fill="#c7cdf5" opacity=".34"/>')
+    if len(lit) > 1:
+        # very active years would turn into a scribble: only join days that are close in time then
+        segs, prev = "", None
+        for x, y, _ in lit:
+            near = prev and (len(lit) <= 60 or x - prev[0] < cell * 1.6)
+            segs += f"L{x:.1f},{y:.1f}" if near else f"M{x:.1f},{y:.1f}"
+            prev = (x, y)
+        s.append(f'<path class="link" pathLength="1" d="{segs}" fill="none" stroke="#cfc2ff" stroke-opacity=".55" stroke-width="1.3"/>')
+    for x, y, c in lit:
+        lv = 1 + sum(c > t for t in q)
+        col, r = LEVELS[lv]
+        s.append(f'<circle class="pulse" style="animation-delay:-{rng.uniform(0, 3.6):.1f}s" cx="{x:.1f}" cy="{y:.1f}" r="{r * 3.6:.1f}" fill="url(#st)"/>'
+                 + sparkle(x, y, r * 1.9, col, cls="") + f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r * .5:.1f}" fill="#fff"/>')
+    s.append(text_path("Every star is a day with a contribution.", m, gy + 7 * ch + 30, 15, "sans", "#b9c0e6")[0])
+
+    # horizon + languages
+    hz = H - (330 if mobile else 200)
+    r2 = random.Random(5)
+    s.append(f'<path d="{ridge_path(poly_ridge(r2, hz + 30, 24, W, H, 40), H)}" fill="#1c1842"/>')
+    s.append(f'<path d="{ridge_path(poly_ridge(r2, hz + 66, 16, W, H, 34), H)}" fill="#0b0a1f"/>')
+    s.append(torii(W * (.86 if mobile else .9), hz + 62, 46, "#0b0a1f", "#d9b8d8", 1))
+    ly = hz + (112 if mobile else 100)
+    s.append(text_path("LANGUAGES IN MY PUBLIC REPOS", m, ly, 12.5, "sans600", GOLD, ls=2.4)[0])
+    langs = d["langs"] if d else []
+    bw = W - 2 * m
+    s.append(f'<clipPath id="bar"><rect x="{m}" y="{ly + 16}" width="{bw}" height="12" rx="6"/></clipPath><g clip-path="url(#bar)"><rect x="{m}" y="{ly + 16}" width="{bw}" height="12" fill="#2a2850"/>')
+    x = m
+    for _, color, frac in langs:
+        s.append(f'<rect x="{x:.2f}" y="{ly + 16}" width="{max(0, frac * bw - 2):.2f}" height="12" fill="{color}"/>')
+        x += frac * bw
+    s.append("</g>")
+    n = 2 if mobile else max(1, len(langs))
+    lw = bw / n
+    for i, (name, color, frac) in enumerate(langs):
+        x, y = m + (i % n) * lw, ly + 58 + (i // n) * 34
+        s.append(f'<circle cx="{x + 6:.1f}" cy="{y - 5.5}" r="6" fill="{color}"/>')
+        t, tw = text_path(name, x + 20, y, 17, "sans600", "#fffaf0")
+        s.append(t + text_path(f"{frac * 100:.1f}%", x + 28 + tw, y, 15, "sans", "#aab2da")[0])
+    foot = f"Updated {d['updated']}" if d else "Data appears after the first workflow run"
+    s.append(text_path(foot, W - m, ly, 12.5, "sans", "#9aa3cc", anchor="end")[0] if not mobile else text_path(foot, m, H - 22, 12.5, "sans", "#9aa3cc")[0])
+    s.append(f'</g><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="23" fill="none" stroke="#b9a5ff" stroke-opacity=".3" stroke-width="2"/></svg>')
+    return "".join(s)
 
 
 def main() -> None:
@@ -251,8 +229,8 @@ def main() -> None:
             raise SystemExit("GITHUB_TOKEN missing")
         d = summarize(fetch(token))
         print(json.dumps({k: v for k, v in d.items() if k != "weeks"}, indent=1))
-    write(OUT / "stats.svg", stats_card(d))
-    write(OUT / "activity.svg", activity_card(d))
+    write(OUT / "stats.svg", sky_card(d))
+    write(OUT / "stats-mobile.svg", sky_card(d, mobile=True))
 
 
 if __name__ == "__main__":
