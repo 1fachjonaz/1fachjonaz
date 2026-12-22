@@ -22,14 +22,14 @@ I build Minecraft clients, launchers and desktop tools under one name: <b>Mooncr
 
 <a href="https://mlbclient.vercel.app/"><picture><source media="(max-width: 640px)" srcset="assets/projects/mlbclient-mobile.svg" /><img src="assets/projects/mlbclient.svg" width="100%" alt="MLBClient, public beta. A free Minecraft launcher and Fabric client with 40+ modules, 3D cosmetics, emotes and friends. The Next Generation update is in development. Opens mlbclient.vercel.app." /></picture></a>
 
-<a href="https://github.com/1fachjonaz/Mooncrest-launcher"><img src="assets/projects/mooncrest-launcher.svg" width="415" alt="Mooncrest Launcher, open source. Install, manage and launch every Mooncrest project in one place. Rust, Tauri, React. Opens the repository." /></a>
-<a href="https://github.com/1fachjonaz/Crest-Studio"><img src="assets/projects/crest-studios.svg" width="415" alt="Crest Studios, early development. Lightweight streaming and recording app for Windows; the live preview works today. Rust, Slint. Opens the repository." /></a>
-<img src="assets/projects/moon-clips.svg" width="415" alt="Moon Clips, in development, not released. Instant replay, clip library and editor for Windows. Rust." />
-<img src="assets/projects/mooncrest-group.svg" width="415" alt="Mooncrest Group, the umbrella brand behind every project on this page." />
+<a href="https://github.com/1fachjonaz/Mooncrest-launcher"><picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-launcher-mobile.svg" /><img src="assets/projects/mooncrest-launcher.svg" width="49%" alt="Mooncrest Launcher, open source. Install, manage and launch every Mooncrest project in one place. Rust, Tauri, React. Opens the repository." /></picture></a>
+<a href="https://github.com/1fachjonaz/Crest-Studio"><picture><source media="(max-width: 640px)" srcset="assets/projects/crest-studios-mobile.svg" /><img src="assets/projects/crest-studios.svg" width="49%" alt="Crest Studios, early development. Lightweight streaming and recording app for Windows; the live preview works today. Rust, Slint. Opens the repository." /></picture></a>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/moon-clips-mobile.svg" /><img src="assets/projects/moon-clips.svg" width="49%" alt="Moon Clips, in development, not released. Instant replay, clip library and editor for Windows. Rust." /></picture>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-group-mobile.svg" /><img src="assets/projects/mooncrest-group.svg" width="49%" alt="Mooncrest Group, the umbrella brand behind every project on this page." /></picture>
 
-<picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-engine-mobile.svg" /><img src="assets/projects/mooncrest-engine.svg" width="273" alt="MoonCrest Engine, planned. My own 2D / 3D game engine." /></picture>
-<picture><source media="(max-width: 640px)" srcset="assets/projects/filenest-mobile.svg" /><img src="assets/projects/filenest.svg" width="273" alt="FileNest, planned. An open-source file manager." /></picture>
-<picture><source media="(max-width: 640px)" srcset="assets/projects/relay-mobile.svg" /><img src="assets/projects/relay.svg" width="273" alt="RELAY, planned. One launcher for all your PC games." /></picture>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-engine-mobile.svg" /><img src="assets/projects/mooncrest-engine.svg" width="32%" alt="MoonCrest Engine, planned. My own 2D / 3D game engine." /></picture>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/filenest-mobile.svg" /><img src="assets/projects/filenest.svg" width="32%" alt="FileNest, planned. An open-source file manager." /></picture>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/relay-mobile.svg" /><img src="assets/projects/relay.svg" width="32%" alt="RELAY, planned. One launcher for all your PC games." /></picture>
 
 <sub><a href="https://mlbclient.vercel.app/">MLBClient website</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Mooncrest-launcher">Mooncrest Launcher repo</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Crest-Studio">Crest Studios repo</a></sub>
 

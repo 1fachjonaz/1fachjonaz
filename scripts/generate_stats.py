@@ -201,13 +201,17 @@ def sky_card(d: dict | None, mobile: bool = False) -> str:
         s.append(f'<rect x="{x:.2f}" y="{ly + 16}" width="{max(0, frac * bw - 2):.2f}" height="12" fill="{color}"/>')
         x += frac * bw
     s.append("</g>")
-    n = 2 if mobile else max(1, len(langs))
-    lw = bw / n
-    for i, (name, color, frac) in enumerate(langs):
-        x, y = m + (i % n) * lw, ly + 58 + (i // n) * 34
-        s.append(f'<circle cx="{x + 6:.1f}" cy="{y - 5.5}" r="6" fill="{color}"/>')
-        t, tw = text_path(name, x + 20, y, 17, "sans600", "#fffaf0")
-        s.append(t + text_path(f"{frac * 100:.1f}%", x + 28 + tw, y, 15, "sans", "#aab2da")[0])
+    items = []
+    for name, color, frac in langs:
+        label, tw = text_path(name, 20, 0, 17, "sans600", "#fffaf0")
+        pct, pw = text_path(f"{frac * 100:.1f}%", 28 + tw, 0, 15, "sans", "#aab2da")
+        items.append((f'<circle cx="6" cy="-5.5" r="6" fill="{color}"/>{label}{pct}', 28 + tw + pw))
+    gap = min(48, (bw - sum(w for _, w in items)) / max(1, len(items) - 1))
+    x = m
+    for i, (g, w) in enumerate(items):
+        gx, gy2 = (m + (i % 2) * bw / 2, ly + 58 + (i // 2) * 34) if mobile else (x, ly + 58)
+        s.append(f'<g transform="translate({gx:.1f} {gy2})">{g}</g>')
+        x += w + gap
     foot = f"Updated {d['updated']}" if d else "Data appears after the first workflow run"
     s.append(text_path(foot, W - m, ly, 12.5, "sans", "#9aa3cc", anchor="end")[0] if not mobile else text_path(foot, m, H - 22, 12.5, "sans", "#9aa3cc")[0])
     s.append(f'</g><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="23" fill="none" stroke="#b9a5ff" stroke-opacity=".3" stroke-width="2"/></svg>')

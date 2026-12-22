@@ -336,7 +336,10 @@ PROJECTS = [
     ("relay", "RELAY", "PLANNED", "", "継", "#ffae42", "#ffe2a8",
      ["One launcher for", "all your PC games."], scene_relay, "third"),
 ]
-SIZES = {"hero": (1200, 470), "hero-m": (600, 640), "half": (600, 440), "third": (400, 500), "third-m": (400, 262)}
+SIZES = {"hero": (1200, 470), "hero-m": (600, 640), "half": (600, 440), "third": (400, 500)}
+# phone tiles: slug -> what it is, in one or two words
+TILE_TAGS = {"mooncrest-launcher": "LAUNCHER", "crest-studios": "STREAMING", "moon-clips": "GAME CLIPS", "mooncrest-group": "THE BRAND",
+             "mooncrest-engine": "GAME ENGINE", "filenest": "FILE MANAGER", "relay": "PC LAUNCHER"}
 
 
 def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
@@ -348,14 +351,12 @@ def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
          '<linearGradient id="scrim" x1="0" x2="1"><stop offset="0" stop-color="#070511" stop-opacity=".86"/><stop offset=".62" stop-color="#070511" stop-opacity=".35"/><stop offset="1" stop-color="#070511" stop-opacity="0"/></linearGradient>'
          if hero else vgrad("scrim", (0, "#06060f", 0), (.3, "#06060f", .72), (.55, "#06060f", .93), (1, "#06060f", .97)),
          f'<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{b}" stop-opacity=".75"/><stop offset=".5" stop-color="{a}" stop-opacity=".25"/><stop offset="1" stop-color="{a}" stop-opacity=".7"/></linearGradient>',
-         '</defs><g clip-path="url(#card)">',
-         f'<g transform="translate(0 -72)">{scene(400, 500, rng, a, b)}</g>' if size == "third-m" else scene(W, H, rng, a, b)]
-    k = {"hero": 1.12, "hero-m": 1.12, "half": 1.0, "third": .98, "third-m": 1.05}[size]
-    small = size.startswith("third")
-    m = 60 if hero else (28 if small else 32)
+         '</defs><g clip-path="url(#card)">', scene(W, H, rng, a, b)]
+    k = {"hero": 1.12, "hero-m": 1.12, "half": 1.0, "third": .98}[size]
+    m = 60 if hero else (28 if size == "third" else 32)
     lh = 29 * k
     fs = 21 * k
-    ts = {"hero": 92, "hero-m": 74, "half": 52, "third": 44, "third-m": 40}[size]
+    ts = {"hero": 92, "hero-m": 74, "half": 52, "third": 44}[size]
     if hero:
         s.append(f'<rect width="{W * .66:.0f}" height="{H}" fill="url(#scrim)"/>')
         ytitle = 232
@@ -391,6 +392,27 @@ def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
     return "".join(s)
 
 
+def tile(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
+    """Compact phone version: same scene, only name and category, large enough at 110-170 px."""
+    half = size == "half"
+    W, H = (320, 320) if half else (220, 262)
+    rng = random.Random(slug)
+    art = (f'<g transform="translate(-128 -4) scale(.75)">{scene(600, 440, rng, a, b)}</g>' if half
+           else f'<g transform="scale(.55)">{scene(400, 500, rng, a, b)}</g>')
+    m = 20 if half else 13
+    s = [svg_open(W, H, f"{title} ({status.lower()})", CSS), "<defs>", f'<clipPath id="card"><rect width="{W}" height="{H}" rx="20"/></clipPath>',
+         vgrad("scrim", (0, "#06060f", 0), (.45, "#06060f", .8), (1, "#06060f", .97)), '</defs><g clip-path="url(#card)">', art,
+         f'<rect y="{H * .5:.0f}" width="{W}" height="{H * .5:.0f}" fill="url(#scrim)"/>']
+    ts = 42 if half else 34
+    ts = min(ts, ts * (W - 2 * m) / text_path(title, 0, 0, ts, "serif")[1])
+    fs = 19.5 if half else 18
+    s.append(text_path(title, m, H - (52 if half else 42), ts, "serif", "#fffaf0")[0])
+    s.append(text_path(TILE_TAGS[slug], m + 1, H - (22 if half else 16), fs, "sans600", b, ls=.8)[0])
+    s.append(f'<circle{"" if status == "PLANNED" else " class=" + chr(34) + "dot" + chr(34)} cx="{W - m - 8}" cy="{H - (29 if half else 22)}" r="{7 if half else 5.5}" fill="{"none" if status == "PLANNED" else a}" stroke="{a}" stroke-width="2.4"/>')
+    s.append(f'</g><rect x="1.2" y="1.2" width="{W - 2.4}" height="{H - 2.4}" rx="19" fill="none" stroke="{a}" stroke-opacity=".6" stroke-width="2.4"/></svg>')
+    return "".join(s)
+
+
 def cards() -> dict:
     out = {}
     for p in PROJECTS:
@@ -401,8 +423,6 @@ def cards() -> dict:
             q[-1] = "hero-m"
             q[3] = "LAUNCHER + FABRIC CLIENT"
             out[p[0] + "-mobile"] = card(*q)
-        elif p[-1] == "third":                       # landscape crop for phones
-            q = list(p)
-            q[7], q[-1] = [" ".join(p[7])], "third-m"
-            out[p[0] + "-mobile"] = card(*q)
+        else:
+            out[p[0] + "-mobile"] = tile(*p)
     return out
