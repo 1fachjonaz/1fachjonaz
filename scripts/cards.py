@@ -22,7 +22,7 @@ CSS = SCENE_CSS + """
 """
 
 
-# ------------------------------------------------------------- CrestClient ---
+# ------------------------------------------------------------ Runyx Client ---
 
 def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ffc3da", "#f7639f"),
                  pond="#74d4ff", rock=("#5b4260", "#3d3557"), trunk="#6b3f52") -> str:
@@ -85,11 +85,11 @@ def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ff
     return f'<g stroke-linejoin="round">{"".join(out)}</g>{"".join(glows)}'
 
 
-CREST_MARK = "M75.1,81.1L61,67A24,24 0 1,1 44,26C60,26 73,15 88,0C64,5 58,6 44,6A44,44 0 1,0 75.1,81.1Z"   # CrestClient logo, 88 x 94
+RUNYX_MARK = "M0,100L20,88V0L0,12ZM27,19.6L46,31L27,44.5V56L38.16,70.1L88,100L50,52L79,31.2L27,0Z"   # Runyx Client logo, 88 x 100
 
 
-def scene_crest(W, H, rng, a, b):
-    """Ember version of a voxel world: maple tree, lava pond, the CrestClient mark as the moon."""
+def scene_runyx(W, H, rng, a, b):
+    """Ember version of a voxel world: maple tree, lava pond, the Runyx mark glowing in the sky."""
     wide = W > 1000
     ix, iy = (W * .7, H * .57) if wide else (W * .42, H * .445)
     g = ["<defs>" + vgrad("sk", (0, "#0b0808"), (.45, "#26100c"), (.8, "#7a2a16"), (1, "#d9582b")) + radial("mg", "#ff7a45", .6, .35, .24)
@@ -98,7 +98,7 @@ def scene_crest(W, H, rng, a, b):
          stars(rng, 100, 0, 0, W, H * .7, color="#ffe3d0", twinkle=.35, avoid=((40, 100, 700, 380),) if wide else ())]
     k = 1.95 if wide else 1.75
     mx, my = (W * .895, H * .36) if wide else (W * .79, H * .27)
-    g.append(f'<circle cx="{mx:.0f}" cy="{my:.0f}" r="{k * 125:.0f}" fill="url(#mg)"/><path transform="translate({mx - 44 * k:.0f} {my - 48 * k:.0f}) scale({k})" d="{CREST_MARK}" fill="url(#ember)"/>')
+    g.append(f'<circle cx="{mx:.0f}" cy="{my:.0f}" r="{k * 125:.0f}" fill="url(#mg)"/><path transform="translate({mx - 44 * k:.0f} {my - 50 * k:.0f}) scale({k})" d="{RUNYX_MARK}" fill="url(#ember)"/>')
     tones = ("#2a100c", "#7d2e1b", "#ff9a62")
     g.append(f'<g class="cl" style="--d:40s">{cumulus(rng, W * .92, H * .99, W * .42, H * .36, *tones, lx=-.2, ly=-.9)}'
              f'{cumulus(rng, W * .4, H * 1.02, W * .5, H * .26, *tones, lx=.7, ly=-.6)}</g>')
@@ -321,8 +321,8 @@ def scene_relay(W, H, rng, a, b):
 
 PROJECTS = [
     # slug, title, status, tags, brush word, accent, light accent, description lines, scene, size
-    ("crestclient", "CrestClient", "COMING 27 DEC 2026 · 15:00 CET", "MINECRAFT CLIENT", "紋", "#f0652f", "#ffb877",
-     ["My new Minecraft client.", "Something new is on its way."], scene_crest, "hero"),
+    ("runyx-client", "Runyx Client", "OUT 27 DEC 2026 · 15:00 CET", "MINECRAFT CLIENT + LAUNCHER", "昇", "#f0652f", "#ffb877",
+     ["A free Fabric client for Minecraft with 45+ modules,", "emotes, cosmetics and its own launcher."], scene_runyx, "hero"),
     ("mooncrest-launcher", "Mooncrest Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
      ["Install, manage and launch every", "Mooncrest project in one place."], scene_launcher, "half"),
     ("crest-studios", "Crest Studios", "EARLY DEVELOPMENT", "RUST · SLINT", "映", "#ff8a5c", "#ffd3a8",
@@ -364,7 +364,7 @@ def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
         ytitle = 232
     else:
         block = len(desc) * lh + ts + 22
-        ytitle = H - 30 - len(desc) * lh - 8
+        ytitle = H - 30 - len(desc) * lh - (16 if size == "hero-m" else 8)
         s.append(f'<rect y="{H - block - 92:.0f}" width="{W}" height="{block + 92:.0f}" fill="url(#scrim)"/>')
     # status chip
     chip, cw = text_path(status, m + 35, 0, 14.5 * k, "sans600", "#ffffff", ls=1.8)
@@ -374,7 +374,7 @@ def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
              f'<g transform="translate(0 {cy + 17 + 5.2 * k:.1f})">{chip}</g>')
     # brush character
     if hero:
-        s.append(brush(word, 520, 236, 104, a, .9))
+        s.append(brush(word, m + text_path(title, 0, 0, ts, "serif")[1] + 26, 230, 88, a, .9))
     else:
         bs = 60 if size != "hero-m" else 84
         s.append(brush(word, W - m - bs, ytitle - (50 if size == "third" else 0), bs, b, .92))
@@ -382,7 +382,7 @@ def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
     _, tw = text_path(title, 0, 0, ts, "serif")
     ts = min(ts, ts * tmax / tw)
     s.append(text_path(title, m - 2, ytitle, ts, "serif", "#fffaf0")[0])
-    y = ytitle + lh + (12 if hero else 6)
+    y = ytitle + lh + {"hero": 24, "hero-m": 14}.get(size, 6)
     for i, line in enumerate(desc):
         s.append(text_path(line, m, y + i * lh, fs, "sans", "#e3e2f0")[0])
     if tags:
@@ -421,6 +421,7 @@ def cards() -> dict:
         out[p[0]] = card(*p)
         if p[-1] == "hero":
             q = [*p[:-1], "hero-m"]
+            q[7] = ["A free Fabric client for Minecraft with", "45+ modules, emotes, cosmetics and", "its own launcher."]
             out[p[0] + "-mobile"] = card(*q)
         else:
             out[p[0] + "-mobile"] = tile(*p)

@@ -12,7 +12,7 @@ USER = "1fachJonaz_"
 TYPING_LINES = [
     "Founder of Mooncrest Group.",
     "Minecraft clients, launchers and desktop tools.",
-    "Next up: CrestClient, 27 December 2026.",
+    "Runyx Client, out 27 December 2026.",
     "Create Beyond Limits.",
 ]
 
