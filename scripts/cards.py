@@ -1,12 +1,13 @@
 """Project cards. Each project owns one small scene; copy lives in PROJECTS."""
 from __future__ import annotations
 
+import json
 import math
 import random
 
 from scenery import (SCENE_CSS, brush, cumulus, full_moon, milky_way, mix, petals, poly_ridge,
                      radial, ridge_path, torii, vgrad)
-from theme import GOLD, SILVER, sparkle, stars, svg_open, text_path
+from theme import GOLD, ROOT, sparkle, stars, svg_open, text_path
 
 CSS = SCENE_CSS + """
 @keyframes dot{0%,100%{opacity:1}50%{opacity:.3}}
@@ -85,20 +86,30 @@ def voxel_island(rng, cx, cy, s, top="#4b8079", leaf=("#ff9cc4", "#ff7db2", "#ff
     return f'<g stroke-linejoin="round">{"".join(out)}</g>{"".join(glows)}'
 
 
-RUNYX_MARK = "M0,100L20,88V0L0,12ZM27,19.6L46,31L27,44.5V56L38.16,70.1L88,100L50,52L79,31.2L27,0Z"   # Runyx Client logo, 88 x 100
+RUNYX_LYNX = json.loads((ROOT / "assets/brand/runyx-lynx.json").read_text())   # Runyx Client logo: [fill, path], about 230 x 248
+# Emberlynx Group logo, 100 x 100: lynx eye outline and its flame-shaped pupil
+EYE = "M3,64C16,32 49,13 97,15C96,57 70,87 37,87C21,87 10,79 3,64Z"
+PUPIL = "M62,27C68,44 68,61 51,77C39,68 38,53 48,43C55,37 60,33 62,27Z"
+
+
+def lynx(cx, cy, size) -> str:
+    """Runyx Client logo centred on (cx, cy), size = height in px."""
+    k = size / 248
+    return (f'<g transform="translate({cx - 120 * k:.1f} {cy - 114 * k:.1f}) scale({k:.4f})">'
+            + "".join(f'<path d="{d}" fill="{c}" stroke="{c}" stroke-width=".5"/>' for c, d in RUNYX_LYNX) + "</g>")
 
 
 def scene_runyx(W, H, rng, a, b):
-    """Ember version of a voxel world: maple tree, lava pond, the Runyx mark glowing in the sky."""
+    """Ember version of a voxel world: maple tree, lava pond, the Runyx lynx glowing in the sky."""
     wide = W > 1000
     ix, iy = (W * .7, H * .57) if wide else (W * .42, H * .445)
     g = ["<defs>" + vgrad("sk", (0, "#0b0808"), (.45, "#26100c"), (.8, "#7a2a16"), (1, "#d9582b")) + radial("mg", "#ff7a45", .6, .35, .24)
-         + radial("lamp", "#ffc46b", .75, .3, .22) + '<linearGradient id="ember" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#d9481f"/><stop offset=".6" stop-color="#f0652f"/><stop offset="1" stop-color="#ffc08a"/></linearGradient></defs>',
+         + radial("lamp", "#ffc46b", .75, .3, .22) + "</defs>",
          f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
          stars(rng, 100, 0, 0, W, H * .7, color="#ffe3d0", twinkle=.35, avoid=((40, 100, 700, 380),) if wide else ())]
     k = 1.95 if wide else 1.75
     mx, my = (W * .895, H * .36) if wide else (W * .79, H * .27)
-    g.append(f'<circle cx="{mx:.0f}" cy="{my:.0f}" r="{k * 125:.0f}" fill="url(#mg)"/><path transform="translate({mx - 44 * k:.0f} {my - 50 * k:.0f}) scale({k})" d="{RUNYX_MARK}" fill="url(#ember)"/>')
+    g.append(f'<circle cx="{mx:.0f}" cy="{my:.0f}" r="{k * 125:.0f}" fill="url(#mg)"/>' + lynx(mx, my, k * 112))
     tones = ("#2a100c", "#7d2e1b", "#ff9a62")
     g.append(f'<g class="cl" style="--d:40s">{cumulus(rng, W * .92, H * .99, W * .42, H * .36, *tones, lx=-.2, ly=-.9)}'
              f'{cumulus(rng, W * .4, H * 1.02, W * .5, H * .26, *tones, lx=.7, ly=-.6)}</g>')
@@ -215,26 +226,49 @@ def scene_clips(W, H, rng, a, b):
     return "".join(g)
 
 
-# ----------------------------------------------------------- Mooncrest Group ---
+# ----------------------------------------------------------- Emberlynx Group ---
 
 def scene_group(W, H, rng, a, b):
-    cx, cy = W * .62, H * .32
-    g = ["<defs>" + vgrad("sk", (0, "#070a16"), (.5, "#1b2242"), (1, "#66709f")) + radial("mg", "#fff0cf", .5, .35, .18)
-         + '<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#e6b877"/><stop offset="1" stop-color="#a8773c"/></linearGradient>'
-         + f'<mask id="cm"><rect width="{W}" height="{H}" fill="#fff"/><circle cx="{cx + 25}" cy="{cy - 13}" r="55" fill="#000"/></mask>'
-         + f'<clipPath id="wv"><circle cx="{cx}" cy="{cy}" r="78"/></clipPath></defs>', f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
-         stars(rng, 90, 0, 0, W, H * .7, color=SILVER, twinkle=.4), f'<circle cx="{cx}" cy="{cy}" r="230" fill="url(#mg)"/>']
-    g.append(f'<g class="cl" style="--d:44s">{cumulus(rng, W * .5, H * .74, W * 1.2, H * .3, "#2a3158", "#6c78a8", "#e8edfb", lx=.2, ly=-.9, peaks=4)}</g>')
-    # family crest: ring, crescent, waves
-    g.append(f'<circle cx="{cx}" cy="{cy}" r="100" fill="#0d1226" opacity=".88"/><circle cx="{cx}" cy="{cy}" r="100" fill="none" stroke="url(#gd)" stroke-width="5"/>'
-             f'<circle cx="{cx}" cy="{cy}" r="86" fill="none" stroke="url(#gd)" stroke-width="1.6"/>'
-             f'<g class="spin" style="--d:70s"><circle cx="{cx}" cy="{cy}" r="116" fill="none" stroke="#e6b877" stroke-opacity=".5" stroke-width="7" stroke-dasharray="1.5 13.68"/></g>')
-    g.append('<g clip-path="url(#wv)">')
-    for row in range(3):
-        for i in range(-4, 5):
-            x, y = cx + i * 36 + (18 if row % 2 else 0), cy + 50 + row * 13
-            g.append(f'<circle cx="{x}" cy="{y}" r="18" fill="#0d1226" stroke="#e6b877" stroke-width="1.8"/><circle cx="{x}" cy="{y}" r="11" fill="none" stroke="#e6b877" stroke-width="1.6"/><circle cx="{x}" cy="{y}" r="4" fill="#e6b877"/>')
-    g.append(f'</g><circle cx="{cx}" cy="{cy - 6}" r="58" fill="url(#gd)" mask="url(#cm)"/>' + sparkle(cx + 27, cy - 22, 15, "#fff3d6", d=4))
+    """The Emberlynx eye opening in the dark: fur, burning iris, breathing pupil, embers."""
+    k = 3.05
+    cx, cy = W * .6, H * .325
+    ix, iy = 52, 52                                   # iris centre in logo units
+    g = ["<defs>" + vgrad("sk", (0, "#080605"), (.6, "#150a07"), (1, "#3a160b")) + radial("mg", "#ff6a1f", .5, .4, .16)
+         + '<radialGradient id="ir" gradientUnits="userSpaceOnUse" cx="52" cy="52" r="36"><stop offset="0" stop-color="#fff0b0"/><stop offset=".34" stop-color="#ffc04d"/>'
+           '<stop offset=".62" stop-color="#ff6a1f"/><stop offset=".88" stop-color="#a62c08"/><stop offset="1" stop-color="#2a0d06"/></radialGradient>'
+         + f'<clipPath id="ey"><path d="{EYE}"/></clipPath></defs>', f'<rect width="{W}" height="{H}" fill="url(#sk)"/>',
+         stars(rng, 36, 0, 0, W, H * .6, color="#ffcfae", rmax=1.1, twinkle=.5), f'<ellipse cx="{cx}" cy="{cy}" rx="290" ry="200" fill="url(#mg)"/>']
+    g.append(f'<g transform="translate({cx - 50 * k:.1f} {cy - 51 * k:.1f}) scale({k})">')
+    # fur: strokes leaving the lids, swept along the eye's axis
+    tones = {"#7a2a0e": [], "#b8481a": [], "#4a1a0c": [], "#ff8a3c": []}
+    for _ in range(300):
+        th = rng.uniform(0, 2 * math.pi)
+        x, y = 50 + 47 * math.cos(th) * .98, 51 + 30 * math.sin(th)
+        ca, sa = math.cos(-.52), math.sin(-.52)       # the eye is tilted by about 30 degrees
+        x, y = 50 + (x - 50) * ca - (y - 51) * sa, 51 + (x - 50) * sa + (y - 51) * ca
+        up = math.sin(th) < 0
+        ang = math.radians(205 if up else 38) + rng.gauss(0, .08) + (th - (4.7 if up else 1.6)) * .16
+        L = rng.uniform(9, 27)
+        tones[rng.choice(["#7a2a0e", "#7a2a0e", "#b8481a", "#4a1a0c", "#4a1a0c", "#ff8a3c"])].append(
+            f"M{x:.1f},{y:.1f}q{L * .5 * math.cos(ang):.1f},{L * .5 * math.sin(ang) - 1:.1f} {L * math.cos(ang):.1f},{L * math.sin(ang):.1f}")
+    g += [f'<path d="{"".join(d)}" stroke="{c}" stroke-width=".55" stroke-linecap="round" fill="none" opacity="{.4 if c == "#ff8a3c" else .75}"/>' for c, d in tones.items()]
+    g.append(f'<path d="{EYE}" fill="#0a0504"/><g clip-path="url(#ey)"><circle cx="{ix}" cy="{iy}" r="36" fill="url(#ir)"/>')
+    fibres = {"#fff0b0": [], "#ff9a3c": [], "#7a1f06": [], "#2a0d06": []}
+    for i in range(190):                              # iris fibres
+        th = 2 * math.pi * i / 190 + rng.uniform(-.02, .02)
+        c = rng.choice(["#fff0b0", "#ff9a3c", "#ff9a3c", "#7a1f06", "#7a1f06", "#2a0d06"])
+        r0, r1 = (rng.uniform(8, 13), rng.uniform(17, 27)) if c == "#fff0b0" else (rng.uniform(12, 22), rng.uniform(26, 36))
+        w = rng.uniform(.012, .03)
+        fibres[c].append(f"M{ix + r0 * math.cos(th - w):.1f},{iy + r0 * math.sin(th - w):.1f}L{ix + r1 * math.cos(th):.1f},{iy + r1 * math.sin(th):.1f}L{ix + r0 * math.cos(th + w):.1f},{iy + r0 * math.sin(th + w):.1f}Z")
+    g += [f'<path d="{"".join(d)}" fill="{c}" opacity=".72"/>' for c, d in fibres.items()]
+    g.append(f'<path d="{EYE}" fill="none" stroke="#050201" stroke-width="7" opacity=".55"/>'
+             f'<g transform="translate({ix} {iy})"><g><animateTransform attributeName="transform" type="scale" dur="7s" repeatCount="indefinite" calcMode="spline" '
+             f'keyTimes="0;.45;.6;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" values="1 1;.74 1;.74 1;1 1"/><path transform="translate({-ix} {-iy})" d="{PUPIL}" fill="#080302" stroke="#ffd98a" stroke-width=".7"/></g></g>'
+             f'<ellipse cx="39" cy="38" rx="5" ry="2.6" transform="rotate(-28 39 38)" fill="#fff4dc" opacity=".8"/></g>'
+             f'<path d="{EYE}" fill="none" stroke="#ff7a2c" stroke-width="1.3"/></g>')
+    for _ in range(20):
+        x, y = rng.uniform(W * .1, W), rng.uniform(H * .2, H * .72)
+        g.append(f'<g class="fly" style="--d:{rng.uniform(4, 8):.1f}s;--o:-{rng.uniform(0, 8):.1f}s;--dx:{rng.uniform(-30, 30):.0f}px"><circle cx="{x:.0f}" cy="{y:.0f}" r="{rng.uniform(1.1, 2.5):.1f}" fill="{rng.choice(["#ffb877", "#ff7a2c", "#ffe0b0"])}"/></g>')
     return "".join(g)
 
 
@@ -321,16 +355,16 @@ def scene_relay(W, H, rng, a, b):
 
 PROJECTS = [
     # slug, title, status, tags, brush word, accent, light accent, description lines, scene, size
-    ("runyx-client", "Runyx Client", "OUT 27 DEC 2026 · 15:00 CET", "MINECRAFT CLIENT + LAUNCHER", "昇", "#f0652f", "#ffb877",
+    ("runyx-client", "Runyx Client", "OUT NOW", "MINECRAFT CLIENT + LAUNCHER", "昇", "#f0652f", "#ffb877",
      ["A free Fabric client for Minecraft with 45+ modules,", "emotes, cosmetics and its own launcher."], scene_runyx, "hero"),
     ("mooncrest-launcher", "Mooncrest Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
-     ["Install, manage and launch every", "Mooncrest project in one place."], scene_launcher, "half"),
+     ["Install, manage and launch every", "Emberlynx project in one place."], scene_launcher, "half"),
     ("crest-studios", "Crest Studios", "EARLY DEVELOPMENT", "RUST · SLINT", "映", "#ff8a5c", "#ffd3a8",
      ["Lightweight streaming and recording", "for Windows. Live preview works today."], scene_studios, "half"),
     ("moon-clips", "Moon Clips", "IN DEVELOPMENT", "RUST · WINDOWS", "瞬", "#5cc8ff", "#d6f3ff",
      ["Instant replay, clip library and", "editor for your best gaming moments."], scene_clips, "half"),
-    ("mooncrest-group", "Mooncrest Group", "THE BRAND", "SOFTWARE · GAMES · TOOLS", "月", GOLD, "#fff0cf",
-     ["The name behind it all. Everything", "on this page ships under this crest."], scene_group, "half"),
+    ("emberlynx-group", "Emberlynx Group", "THE BRAND", "SOFTWARE · TECHNOLOGY", "瞳", "#ff6a1f", "#ffc59a",
+     ["The name behind every project here.", "From first spark to real software."], scene_group, "half"),
     ("mooncrest-engine", "MoonCrest Engine", "PLANNED", "", "創", "#b49bff", "#e2d8ff",
      ["My own 2D / 3D", "game engine."], scene_engine, "third"),
     ("filenest", "FileNest", "PLANNED", "", "巣", "#4fd1a1", "#c8f7e4",
@@ -340,7 +374,7 @@ PROJECTS = [
 ]
 SIZES = {"hero": (1200, 470), "hero-m": (600, 640), "half": (600, 440), "third": (400, 500)}
 # phone tiles: slug -> what it is, in one or two words
-TILE_TAGS = {"mooncrest-launcher": "LAUNCHER", "crest-studios": "STREAMING", "moon-clips": "GAME CLIPS", "mooncrest-group": "THE BRAND",
+TILE_TAGS = {"mooncrest-launcher": "LAUNCHER", "crest-studios": "STREAMING", "moon-clips": "GAME CLIPS", "emberlynx-group": "THE BRAND",
              "mooncrest-engine": "GAME ENGINE", "filenest": "FILE MANAGER", "relay": "PC LAUNCHER"}
 
 

@@ -10,10 +10,10 @@ from theme import GOLD, SILVER, sparkle, stars, svg_open, text_path
 
 USER = "1fachJonaz_"
 TYPING_LINES = [
-    "Founder of Mooncrest Group.",
+    "Founder of Emberlynx Group.",
     "Minecraft clients, launchers and desktop tools.",
-    "Runyx Client, out 27 December 2026.",
-    "Create Beyond Limits.",
+    "Runyx Client is out now.",
+    "From first spark to real software.",
 ]
 
 
@@ -76,7 +76,7 @@ def header(mobile: bool = False) -> str:
 .ring{animation:ring 7s ease-in-out infinite}
 .lamp{animation:lamp 9s linear infinite}
 """
-    s = [svg_open(W, H, f"{USER} — founder of Mooncrest Group. A wanderer and a cat on a hill under a full moon.", css), "<defs>"]
+    s = [svg_open(W, H, f"{USER} — founder of Emberlynx Group. A wanderer and a cat on a hill under a full moon.", css), "<defs>"]
     s.append(vgrad("sky", (0, "#05060f"), (.28, "#0b0f2c"), (.55, "#1d1c4e"), (.76, "#453070"), (.9, "#7c4a86"), (1, "#a8648f")))
     s.append(radial("glow", "#ffeec8", .75, .3, .22) + radial("halo", "#a9a4ff", .42, .5, .14) + radial("lampg", "#ffd48a", .8, .3, .25))
     s.append(vgrad("mist", (0, "#8a6fb8", 0), (.6, "#8a6fb8", .34), (.82, "#b888b4", .5), (1, "#b888b4", 0)))
@@ -167,7 +167,7 @@ def header(mobile: bool = False) -> str:
     # type
     if not mobile:
         s.append(f'<rect width="{W * .5:.0f}" height="{H}" fill="url(#veil)"/>')
-    s.append(f'<g class="rise">{text_path("MOONCREST GROUP  ·  FOUNDER", tx + 6, ty - ts * .98, 19 if mobile else 16, "sans600", "#d5d9f2", ls=6)[0]}</g>')
+    s.append(f'<g class="rise">{text_path("EMBERLYNX GROUP  ·  FOUNDER", tx + 6, ty - ts * .98, 19 if mobile else 16, "sans600", "#d5d9f2", ls=6)[0]}</g>')
     name, nw = text_path(USER, tx, ty, ts, "serif", "url(#ttl)", ls=1, extra=' class="name"')
     s.append(name)
     s.append(f'<rect class="rule" x="{tx + 6}" y="{ty + ts * .27:.0f}" width="{nw * .92:.0f}" height="2.2" fill="url(#gold)"/>')

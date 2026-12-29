@@ -5,7 +5,7 @@ import json
 import math
 import random
 
-from cards import RUNYX_MARK
+from cards import lynx
 from scenery import (SCENE_CSS, brush, cat, cumulus, full_moon, grass, milky_way, mix, petals, poly_ridge,
                      radial, ridge_path, vgrad)
 from theme import FONTS, GOLD, INK, MOON, stars, svg_open, text_path
@@ -95,7 +95,7 @@ def social(label, mark, col) -> str:
          f'<clipPath id="c"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="17"/></clipPath></defs><g clip-path="url(#c)"><rect width="{W}" height="{H}" fill="url(#g)"/>'
          f'<path class="sheen" d="M0,0h46l-26,{H}h-46Z" fill="#fff" opacity=".08"/>']
     if mark == "runyx":
-        s.append(f'<path transform="translate(23 17.5) scale(.29)" d="{RUNYX_MARK}" fill="{col}"/>')
+        s.append(lynx(36, 32, 40))
     else:
         s.append(icon(mark, 36, 32, 26, col) if mark in ICONS else brush(mark, 19, 44, 32, col))
     s.append(tp + "</g>")
@@ -107,7 +107,7 @@ def footer() -> str:
     W, H = 1200, 300
     rng = random.Random(31)
     mx, my = 600, 206
-    s = [svg_open(W, H, "Create Beyond Limits. Mooncrest Group.", SCENE_CSS), "<defs>",
+    s = [svg_open(W, H, "From first spark to real software. Emberlynx Group.", SCENE_CSS), "<defs>",
          vgrad("sky", (0, "#070a18"), (.45, "#1a1a48"), (.8, "#573a78"), (1, "#9a5a8c")), radial("glow", "#ffeec8", .7, .32, .22),
          '<radialGradient id="lampg"><stop offset="0" stop-color="#ffd48a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd48a" stop-opacity="0"/></radialGradient>'
          f'<clipPath id="fr"><rect width="{W}" height="{H}" rx="28"/></clipPath></defs><g clip-path="url(#fr)"><rect width="{W}" height="{H}" fill="url(#sky)"/>',
@@ -121,7 +121,7 @@ def footer() -> str:
         fx = rng.uniform(150, 1050)
         s.append(f'<g class="fly" style="--d:{rng.uniform(6, 11):.1f}s;--o:-{rng.uniform(0, 10):.1f}s"><circle cx="{fx:.0f}" cy="{crest(fx) - 6:.0f}" r="9" fill="url(#lampg)"/><circle cx="{fx:.0f}" cy="{crest(fx) - 6:.0f}" r="1.7" fill="#fff1cf"/></g>')
     s.append(petals(rng, 9, 0, W, H))
-    s.append(text_path("Create Beyond Limits.", mx, 66, 42, "serif", "#fffaf0", anchor="middle")[0])
-    s.append(text_path("MOONCREST GROUP", mx + 3, 96, 14, "sans600", "#d5d9f2", ls=7, anchor="middle")[0])
+    s.append(text_path("From first spark to real software.", mx, 66, 42, "serif", "#fffaf0", anchor="middle")[0])
+    s.append(text_path("EMBERLYNX GROUP", mx + 3, 96, 14, "sans600", "#d5d9f2", ls=7, anchor="middle")[0])
     s.append(f'</g><rect x=".75" y=".75" width="{W - 1.5}" height="{H - 1.5}" rx="28" fill="none" stroke="#c7b8ff" stroke-opacity=".22" stroke-width="1.5"/></svg>')
     return "".join(s)

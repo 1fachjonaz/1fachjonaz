@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "assets" / "fonts"
 
-# Mooncrest palette: midnight navy, silver blue, moon cream, crest gold.
+# Night palette: midnight navy, silver blue, moon cream, crest gold.
 INK = "#0b0f1f"
 SILVER = "#d9e0eb"
 MOON = "#fbf6ea"
