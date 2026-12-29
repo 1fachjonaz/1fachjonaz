@@ -22,16 +22,16 @@ I build Minecraft clients, launchers and desktop tools under one name: <b>Emberl
 
 <a href="https://runyxclient.vercel.app/"><picture><source media="(max-width: 640px)" srcset="assets/projects/runyx-client-mobile.svg" /><img src="assets/projects/runyx-client.svg" width="100%" alt="Runyx Client, a free Fabric client for Minecraft with 45+ modules, emotes, cosmetics and its own launcher. Out now. Opens runyxclient.vercel.app." /></picture></a>
 
-<a href="https://github.com/1fachjonaz/Mooncrest-launcher"><picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-launcher-mobile.svg" /><img src="assets/projects/mooncrest-launcher.svg" width="49%" alt="Mooncrest Launcher, open source. Install, manage and launch every Emberlynx project in one place. Rust, Tauri, React. Opens the repository." /></picture></a>
+<a href="https://github.com/1fachjonaz/Mooncrest-launcher"><picture><source media="(max-width: 640px)" srcset="assets/projects/emberlynx-launcher-mobile.svg" /><img src="assets/projects/emberlynx-launcher.svg" width="49%" alt="Emberlynx Launcher, open source. Install, manage and launch every Emberlynx project in one place. Rust, Tauri, React. Opens the repository." /></picture></a>
 <a href="https://github.com/1fachjonaz/Crest-Studio"><picture><source media="(max-width: 640px)" srcset="assets/projects/crest-studios-mobile.svg" /><img src="assets/projects/crest-studios.svg" width="49%" alt="Crest Studios, early development. Lightweight streaming and recording app for Windows; the live preview works today. Rust, Slint. Opens the repository." /></picture></a>
 <picture><source media="(max-width: 640px)" srcset="assets/projects/moon-clips-mobile.svg" /><img src="assets/projects/moon-clips.svg" width="49%" alt="Moon Clips, in development, not released. Instant replay, clip library and editor for Windows. Rust." /></picture>
 <a href="https://emberlynx.vercel.app/"><picture><source media="(max-width: 640px)" srcset="assets/projects/emberlynx-group-mobile.svg" /><img src="assets/projects/emberlynx-group.svg" width="49%" alt="Emberlynx Group, the umbrella brand behind every project on this page. Opens emberlynx.vercel.app." /></picture></a>
 
-<picture><source media="(max-width: 640px)" srcset="assets/projects/mooncrest-engine-mobile.svg" /><img src="assets/projects/mooncrest-engine.svg" width="32%" alt="MoonCrest Engine, planned. My own 2D / 3D game engine." /></picture>
+<picture><source media="(max-width: 640px)" srcset="assets/projects/emberlynx-engine-mobile.svg" /><img src="assets/projects/emberlynx-engine.svg" width="32%" alt="Emberlynx Engine, planned. My own 2D / 3D game engine." /></picture>
 <picture><source media="(max-width: 640px)" srcset="assets/projects/filenest-mobile.svg" /><img src="assets/projects/filenest.svg" width="32%" alt="FileNest, planned. An open-source file manager." /></picture>
 <picture><source media="(max-width: 640px)" srcset="assets/projects/relay-mobile.svg" /><img src="assets/projects/relay.svg" width="32%" alt="RELAY, planned. One launcher for all your PC games." /></picture>
 
-<sub><a href="https://emberlynx.vercel.app/">Emberlynx Group website</a> &nbsp;·&nbsp; <a href="https://runyxclient.vercel.app/">Runyx Client website</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Mooncrest-launcher">Mooncrest Launcher repo</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Crest-Studio">Crest Studios repo</a></sub>
+<sub><a href="https://emberlynx.vercel.app/">Emberlynx Group website</a> &nbsp;·&nbsp; <a href="https://runyxclient.vercel.app/">Runyx Client website</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Mooncrest-launcher">Emberlynx Launcher repo</a> &nbsp;·&nbsp; <a href="https://github.com/1fachjonaz/Crest-Studio">Crest Studios repo</a></sub>
 
 <img src="assets/sections/stats.svg" width="560" alt="Activity" />
 

@@ -357,7 +357,7 @@ PROJECTS = [
     # slug, title, status, tags, brush word, accent, light accent, description lines, scene, size
     ("runyx-client", "Runyx Client", "OUT NOW", "MINECRAFT CLIENT + LAUNCHER", "昇", "#f0652f", "#ffb877",
      ["A free Fabric client for Minecraft with 45+ modules,", "emotes, cosmetics and its own launcher."], scene_runyx, "hero"),
-    ("mooncrest-launcher", "Mooncrest Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
+    ("emberlynx-launcher", "Emberlynx Launcher", "OPEN SOURCE", "RUST · TAURI · REACT", "発", "#8fa3ff", GOLD,
      ["Install, manage and launch every", "Emberlynx project in one place."], scene_launcher, "half"),
     ("crest-studios", "Crest Studios", "EARLY DEVELOPMENT", "RUST · SLINT", "映", "#ff8a5c", "#ffd3a8",
      ["Lightweight streaming and recording", "for Windows. Live preview works today."], scene_studios, "half"),
@@ -365,7 +365,7 @@ PROJECTS = [
      ["Instant replay, clip library and", "editor for your best gaming moments."], scene_clips, "half"),
     ("emberlynx-group", "Emberlynx Group", "THE BRAND", "SOFTWARE · TECHNOLOGY", "瞳", "#ff6a1f", "#ffc59a",
      ["The name behind every project here.", "From first spark to real software."], scene_group, "half"),
-    ("mooncrest-engine", "MoonCrest Engine", "PLANNED", "", "創", "#b49bff", "#e2d8ff",
+    ("emberlynx-engine", "Emberlynx Engine", "PLANNED", "", "創", "#b49bff", "#e2d8ff",
      ["My own 2D / 3D", "game engine."], scene_engine, "third"),
     ("filenest", "FileNest", "PLANNED", "", "巣", "#4fd1a1", "#c8f7e4",
      ["An open-source", "file manager."], scene_filenest, "third"),
@@ -374,8 +374,8 @@ PROJECTS = [
 ]
 SIZES = {"hero": (1200, 470), "hero-m": (600, 640), "half": (600, 440), "third": (400, 500)}
 # phone tiles: slug -> what it is, in one or two words
-TILE_TAGS = {"mooncrest-launcher": "LAUNCHER", "crest-studios": "STREAMING", "moon-clips": "GAME CLIPS", "emberlynx-group": "THE BRAND",
-             "mooncrest-engine": "GAME ENGINE", "filenest": "FILE MANAGER", "relay": "PC LAUNCHER"}
+TILE_TAGS = {"emberlynx-launcher": "LAUNCHER", "crest-studios": "STREAMING", "moon-clips": "GAME CLIPS", "emberlynx-group": "THE BRAND",
+             "emberlynx-engine": "GAME ENGINE", "filenest": "FILE MANAGER", "relay": "PC LAUNCHER"}
 
 
 def card(slug, title, status, tags, word, a, b, desc, scene, size) -> str:
